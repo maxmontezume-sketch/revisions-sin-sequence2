@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révisions SIN séquence 2</title>
+<meta name="claude:search" content="Application de révision en français pour l'acquisition de mesures en électronique : fiches de cours, QCM corrigés, exercices de calcul avec valeurs aléatoires et examen blanc. Thèmes : lois de l'électricité, pont diviseur de tension, CAN et CNA, amplification, filtrage, capteurs. Contient des simulateurs interactifs. Aspect d'un banc de mesure, thème clair et sombre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Plan : bandeau bleu nuit avec trace d'oscilloscope (signal analogique et sa version quantifiée), contenu sur fond clair de banc de mesure. */
+  --bg:#F2F6FA; --surface:#FFFFFF; --ink:#0F1C2A; --muted:#566878; --line:#D3DDE7;
+  --accent:#1F4E79; --accent-ink:#FFFFFF; --accent-soft:#E3EDF7;
+  --trace:#0A8F9C; --ok:#1E7B34; --ok-soft:#E4F4E8; --bad:#C00000; --bad-soft:#FBE7E7; --warn:#9A6200; --warn-soft:#FFF3D6;
+  --hero:#0F2A44; --hero-ink:#F2F7FC; --hero-muted:#9FB6CC; --hero-trace:#4FD6E2;
+  --display:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B141D; --surface:#13202D; --ink:#E7EEF5; --muted:#94A6B8; --line:#26384A;
+    --accent:#7DB4E6; --accent-ink:#0B141D; --accent-soft:#1B3249;
+    --trace:#3CC8D4; --ok:#5DCB86; --ok-soft:#173826; --bad:#FF8A80; --bad-soft:#3E1D1D; --warn:#F0B84E; --warn-soft:#3A2D12;
+    --hero:#0A1D30; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B141D; --surface:#13202D; --ink:#E7EEF5; --muted:#94A6B8; --line:#26384A;
+  --accent:#7DB4E6; --accent-ink:#0B141D; --accent-soft:#1B3249;
+  --trace:#3CC8D4; --ok:#5DCB86; --ok-soft:#173826; --bad:#FF8A80; --bad-soft:#3E1D1D; --warn:#F0B84E; --warn-soft:#3A2D12;
+  --hero:#0A1D30; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-text-size-adjust:100%}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* bandeau */
+.hero{background:var(--hero);color:var(--hero-ink);padding:26px 0 0;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:32px 32px}
+.hero .kicker{font:500 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--hero-muted)}
+.hero h1{font-size:clamp(30px,6.4vw,50px);font-weight:700;margin:10px 0 8px}
+.hero p{margin:0;max-width:60ch;color:var(--hero-muted)}
+.hero svg{display:block;width:100%;height:66px;margin-top:14px}
+.hero .sig{fill:none;stroke:var(--hero-trace);stroke-width:2;vector-effect:non-scaling-stroke;opacity:.55}
+.hero .stair{fill:none;stroke:var(--hero-trace);stroke-width:2.2;vector-effect:non-scaling-stroke}
+
+/* navigation */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{flex:1 0 auto;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px 10px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav.tabs button:hover{color:var(--ink)}
+
+/* progression */
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 0 4px}
+.strip .cell{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.strip .nm{font-size:12px;color:var(--muted);line-height:1.25;min-height:30px}
+.strip .pc{font:600 18px/1.3 var(--mono)}
+.strip .bar{height:4px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden}
+.strip .bar i{display:block;height:100%;background:var(--trace);width:0}
+@media (max-width:720px){.strip{grid-template-columns:repeat(3,1fr)}}
+
+main{padding:12px 0 56px;scroll-margin-top:60px}
+section.card,.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card + .card{margin-top:12px}
+h2{font-size:26px;margin:20px 0 10px}
+h3{font-size:19px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 14px;max-width:68ch}
+
+/* chaîne d'acquisition */
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px;padding:0;list-style:none}
+.chain li{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:6px 10px;font-weight:600;font-size:14px}
+.chain li.key{background:var(--accent);color:var(--accent-ink)}
+.chain li.arrow{background:none;padding:0;color:var(--muted)}
+
+/* fiches */
+details.fiche{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+details.fiche summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;align-items:center;gap:12px;font:700 20px/1.2 var(--display)}
+details.fiche summary::-webkit-details-marker{display:none}
+details.fiche summary::after{content:"+";margin-left:auto;font:500 22px var(--mono);color:var(--muted)}
+details.fiche[open] summary::after{content:"–"}
+details.fiche .tag{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);padding:4px 7px;border-radius:4px}
+details.fiche .body{padding:0 18px 18px}
+.body p{margin:8px 0}
+.body ul{margin:6px 0 10px;padding-left:20px}
+.body li{margin:3px 0}
+.formula{display:block;font:500 17px/1.5 var(--mono);background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:4px;padding:8px 12px;margin:10px 0;overflow-x:auto}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:4px;padding:8px 12px;margin:10px 0;font-size:15px}
+table.tbl{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+.tblwrap{overflow-x:auto}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.tbl th{color:var(--muted);font-weight:600}
+
+/* simulateurs */
+.lab{border:1px dashed var(--accent);border-radius:10px;padding:14px;margin-top:12px;background:var(--bg)}
+.lab h4{margin:0 0 10px;font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.lab .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:640px){.lab .grid{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-bottom:10px}
+.ctl label{font-size:14px;color:var(--muted)}
+.ctl output{font:500 15px var(--mono);text-align:right}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.ctl select{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.read{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:6px 0}
+.read dt{color:var(--muted)} .read dd{margin:0;font:500 15px var(--mono);text-align:right;overflow-wrap:anywhere}
+.read dd.big{font-size:22px;color:var(--accent)}
+.bits{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.bits span{font:600 15px var(--mono);width:24px;height:30px;display:grid;place-items:center;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.bits span.on{background:var(--trace);border-color:var(--trace);color:#fff}
+svg.plot{width:100%;height:auto;display:block;overflow:visible}
+.plot .ax{stroke:var(--muted);stroke-width:1;fill:none}
+.plot .gr{stroke:var(--line);stroke-width:1;fill:none}
+.plot .tx{fill:var(--muted);font:11px var(--mono)}
+.plot .ln{stroke:var(--ink);stroke-width:1.6;fill:none}
+.plot .cv{stroke:var(--trace);stroke-width:2.4;fill:none}
+.plot .pt{fill:var(--accent)}
+.plot .res{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+.plot .w{stroke:var(--ink);stroke-width:1.6;fill:none}
+.gauge{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0}
+.gauge i{display:block;height:100%;background:var(--trace);transition:width .15s}
+.gauge.over i{background:var(--bad)}
+.alert{color:var(--bad);font-weight:600}
+.btn.sm{padding:7px 12px;font-size:14px}
+.mm .w{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round}
+.mm .part{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.mm .tx{font-size:12.5px;fill:var(--ink)}
+.mm .flow{fill:none;stroke:#E8A000;stroke-width:4;stroke-dasharray:3 13;stroke-linecap:round;animation:mmflow .7s linear infinite;transition:opacity .25s}
+.mm .flow.short{stroke:#FF3B30;animation-duration:.25s}
+@keyframes mmflow{to{stroke-dashoffset:-16}}
+.mm .lead{fill:none;stroke-width:3.4;stroke-linecap:round}
+.mm .lcd{font:600 25px 'IBM Plex Mono',monospace;fill:#1B2A14}
+.mm .lcdm{font:500 11px 'IBM Plex Mono',monospace;fill:#3F5230}
+.mm .jk{font:600 11px 'IBM Plex Sans',sans-serif;fill:#1b1b1b;text-anchor:middle}
+.mm .dial{transition:transform .5s cubic-bezier(.3,1.4,.5,1);transform-origin:425px 160px}
+.fb.wr{border-left-color:var(--warn);background:var(--warn-soft)}
+.mm .ch{fill:#E8A000}
+.mm .bat{fill:var(--bg)}
+.mm .mk{fill:var(--trace);stroke:#fff;stroke-width:2}
+.mm .pf{fill:none;stroke:var(--trace);stroke-width:3;stroke-linejoin:round}
+.mm .ax2{stroke:var(--muted);stroke-width:1.2;fill:none}
+.mm .dsh{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;fill:none}
+.mm .big{font-size:15px;font-weight:600;fill:var(--accent)}
+.law-panel{margin-top:4px}
+.law-panel .grid{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.mm .flow{animation:none}.mm .dial{transition:none}}
+.scope{display:block;width:100%;height:auto;aspect-ratio:5/4;border-radius:10px;border:3px solid #1b2a33;background:#06130d;box-shadow:inset 0 0 24px rgba(0,0,0,.6)}
+.ctl.chk{grid-template-columns:auto 1fr;justify-content:start;gap:8px;margin-bottom:10px}
+.ctl.chk input{width:auto;grid-column:auto}
+.ctl.chk label{color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.lab .grid.scopegrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:640px){.lab .grid.scopegrid{grid-template-columns:minmax(0,1fr)}}
+
+/* quiz */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:11px 20px;font-weight:600;cursor:pointer}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.qhead{display:flex;justify-content:space-between;gap:12px;font:500 13px var(--mono);color:var(--muted);margin-bottom:6px}
+.qprog{height:4px;background:var(--line);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--accent)}
+.qtext{font:600 20px/1.35 var(--body);margin:0 0 14px;max-width:62ch}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:11px 14px;cursor:pointer;display:flex;gap:10px}
+.opt{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@media (hover:hover) and (pointer:fine){.opt:hover:not(:disabled){border-color:var(--accent)}}
+.opt .l{font:600 14px var(--mono);color:var(--muted);min-width:18px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.good{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:8px;border-left:4px solid var(--ok);background:var(--ok-soft)}
+.fb.ko{border-left-color:var(--bad);background:var(--bad-soft)}
+.fb b{display:block;margin-bottom:2px}
+.fb .steps{margin-top:6px;font-size:15px}
+.fb .steps .mono{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font:500 18px var(--mono);width:12em;max-width:100%}
+.ans .u{font:500 16px var(--mono);color:var(--muted)}
+.score{font:700 54px/1 var(--display);color:var(--accent)}
+.rev{margin-top:16px;display:grid;gap:10px}
+.rev .it{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.rev .it.ok{border-left:4px solid var(--ok)} .rev .it.ko{border-left:4px solid var(--bad)}
+.rev .it .m{font-size:14px;color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+footer{padding:20px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer button{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">STI2D · SIN · Terminale · Séquence 2</div>
+    <h1>Acquisition et conditionnement d'un signal</h1>
+    <p>Du capteur au nombre : lois de l'électricité, pont diviseur, amplification, filtrage et conversion analogique-numérique.</p>
+    <svg id="heroTrace" viewBox="0 0 600 66" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" role="tablist">
+    <button role="tab" id="tab-cours" data-tab="cours">Cours</button>
+    <button role="tab" id="tab-qcm" data-tab="qcm">QCM</button>
+    <button role="tab" id="tab-calculs" data-tab="calculs">Calculs</button>
+    <button role="tab" id="tab-examen" data-tab="examen">Examen blanc</button>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="strip" id="strip" aria-label="Réussite par thème"></div>
+  <main id="view"></main>
+  <footer>Ta progression est enregistrée uniquement dans ce navigateur. <button type="button" id="resetBtn">Effacer ma progression</button></footer>
+</div>
+
+<script>
+/* ============ utilitaires ============ */
+const $=s=>document.querySelector(s);
+const fr=(x,d=2)=>Number(x).toLocaleString('fr-FR',{maximumFractionDigits:d});
+const rint=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ohm=r=>r>=1e6?fr(r/1e6,2)+' MΩ':r>=1000?fr(r/1000,2)+' kΩ':fr(r,0)+' Ω';
+const cap=c=>c>=1e-6?fr(c*1e6,2)+' µF':c>=1e-9?fr(c*1e9,2)+' nF':fr(c*1e12,0)+' pF';
+const freq=f=>f>=1000?fr(f/1000,2)+' kHz':fr(f,1)+' Hz';
+const TOPICS={lois:"Lois d'électricité",pont:'Pont diviseur',can:'CAN / CNA',ampli:'Amplification',filtre:'Filtrage',capt:'Capteurs et mesures'};
+const bin=(n,w)=>n.toString(2).padStart(w,'0');
+const bin4=s=>s.replace(/(?=(\d{4})+$)/g,' ').trim();
+
+/* ============ progression ============ */
+const KEY='sin2-rev-v1';
+let store={};
+try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){store={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+function record(t,ok){const s=store[t]||(store[t]={ok:0,n:0});s.n++;if(ok)s.ok++;save();renderStrip()}
+function renderStrip(){
+  $('#strip').innerHTML=Object.keys(TOPICS).map(k=>{
+    const s=store[k]||{ok:0,n:0},p=s.n?Math.round(100*s.ok/s.n):0;
+    return `<div class="cell"><div class="nm">${TOPICS[k]}</div><div class="pc">${s.n?p+' %':'–'}</div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
+}
+
+/* ============ bandeau : signal et escalier de quantification ============ */
+(function(){
+  const W=600,H=66,n=3,L=Math.pow(2,n),mid=33,amp=26;let sig='',st='';
+  const f=x=>mid-amp*Math.sin(2*Math.PI*x/W*2.2+.4);
+  for(let x=0;x<=W;x+=4)sig+=(x?'L':'M')+x+' '+f(x).toFixed(1);
+  const step=2*amp/L;
+  for(let x=0;x<=W;x+=8){const y=f(x+4);const k=Math.floor((mid+amp-y)/step);const yy=mid+amp-(k+.5)*step;st+=(x?'L':'M')+x+' '+yy.toFixed(1)+'L'+(x+8)+' '+yy.toFixed(1)}
+  $('#heroTrace').innerHTML=`<path class="sig" d="${sig}"/><path class="stair" d="${st}"/>`;
+})();
+
+/* ============ banque de questions : [thème, énoncé, bonne réponse, faux1, faux2, faux3, explication] ============ */
+const RAW=[
+['lois',"Une résistance de 220 Ω est traversée par un courant de 20 mA. Quelle est la tension à ses bornes ?",'4,4 V','11 V','0,09 V','440 V',"Loi d'Ohm : U = R × I = 220 × 0,020 = 4,4 V. Convertis toujours les mA en A avant de calculer."],
+['lois',"Comment branche-t-on un ampèremètre pour mesurer un courant ?",'En série, dans la branche','En dérivation, aux bornes du dipôle','Directement aux bornes de l\'alimentation','Peu importe, les deux montages conviennent',"L'ampèremètre mesure le courant qui le traverse : on ouvre la branche et on l'insère en série. Sa résistance interne est très faible."],
+['lois',"Comment branche-t-on un voltmètre pour mesurer une tension ?",'En dérivation (en parallèle) aux bornes du dipôle','En série dans la branche','Après avoir coupé le circuit','Entre la borne + de l\'alimentation et le dipôle seulement',"Une tension se mesure entre deux points : le voltmètre se place en dérivation. Sa résistance interne est très grande, donc il perturbe peu le montage."],
+['lois',"Deux résistances de 1 kΩ et 2,2 kΩ sont en série. Quelle est la résistance équivalente ?",'3,2 kΩ','0,69 kΩ','2,2 kΩ','1,1 kΩ',"En série les résistances s'additionnent : Req = R1 + R2 = 3,2 kΩ."],
+['lois',"Deux résistances de 1 kΩ sont en parallèle. Quelle est la résistance équivalente ?",'500 Ω','2 kΩ','1 kΩ','250 Ω',"En parallèle : Req = R1·R2/(R1+R2) = 1000·1000/2000 = 500 Ω. La résistance équivalente est toujours plus petite que la plus petite."],
+['lois',"Un nœud reçoit 5 mA par une branche et 3 mA par une autre. Une seule branche en sort. Quel courant la traverse ?",'8 mA','2 mA','15 mA','5 mA',"Loi des nœuds : la somme des courants qui entrent est égale à la somme des courants qui sortent. 5 + 3 = 8 mA."],
+['lois',"Une source de 12 V alimente deux résistances en série. La tension aux bornes de R1 est 5 V. Quelle est la tension aux bornes de R2 ?",'7 V','17 V','5 V','12 V',"Loi des mailles : E = U1 + U2, donc U2 = 12 − 5 = 7 V."],
+['lois',"Dans un circuit série, quelle grandeur est la même pour tous les dipôles ?",'Le courant','La tension','La puissance','La résistance',"Il n'y a qu'un seul chemin : le même courant traverse tous les dipôles. Les tensions s'additionnent."],
+['lois',"Dans un montage en parallèle, quelle grandeur est commune à toutes les branches ?",'La tension','Le courant','La résistance','La puissance',"Toutes les branches sont reliées aux deux mêmes nœuds : elles ont la même tension. Les courants s'additionnent."],
+['lois',"On applique 5 V aux bornes d'une résistance de 1 kΩ. Quel courant la traverse ?",'5 mA','5 A','0,2 mA','50 mA',"I = U / R = 5 / 1000 = 0,005 A = 5 mA."],
+['lois',"Quelle puissance dissipe un dipôle soumis à 5 V et traversé par 20 mA ?",'0,1 W (100 mW)','0,25 W','4 mW','100 W',"P = U × I = 5 × 0,020 = 0,1 W."],
+['lois',"Deux résistances de 100 Ω et 300 Ω sont en parallèle. Quelle est la résistance équivalente ?",'75 Ω','400 Ω','200 Ω','150 Ω',"Req = 100·300 / (100+300) = 30 000 / 400 = 75 Ω."],
+['lois',"R1 = 1 kΩ et R2 = 2 kΩ sont en série sous 9 V. Quel courant circule ?",'3 mA','9 mA','4,5 mA','0,3 mA',"I = U / (R1+R2) = 9 / 3000 = 3 mA."],
+['lois',"Qu'est-ce qu'un court-circuit ?",'Une liaison directe entre les bornes de la source : le courant devient très élevé','Une coupure du circuit : plus aucun courant ne circule','Un circuit où la tension est trop faible','Deux résistances en parallèle',"Sans résistance pour limiter le courant (I = U/R avec R très petite), le courant devient très grand et peut détruire la source ou les fils. Un fil libre sur l'alimentation est donc à proscrire."],
+['lois',"Que vaut 4,7 kΩ en ohms ?",'4 700 Ω','470 Ω','47 000 Ω','4,7 Ω',"k signifie ×1000 : 4,7 kΩ = 4 700 Ω."],
+
+['pont',"Quelle est la formule du pont diviseur de tension (Us mesurée aux bornes de R2) ?",'Us = Vcc × R2 / (R1 + R2)','Us = Vcc × R1 / (R1 + R2)','Us = Vcc × (R1 + R2) / R2','Us = Vcc × R1 × R2',"La tension se répartit proportionnellement aux résistances : la part de R2 est R2/(R1+R2)."],
+['pont',"Vcc = 8 V, R1 = 1 kΩ, R2 = 3 kΩ. Quelle est la tension Us aux bornes de R2 ?",'6 V','2 V','4 V','24 V',"Us = 8 × 3 / (1+3) = 6 V."],
+['pont',"Si R1 = R2, la tension Us du pont diviseur vaut…",'Vcc / 2','Vcc','0 V','2 × Vcc',"Us = Vcc × R/(R+R) = Vcc/2. C'est le montage classique pour diviser par deux."],
+['pont',"Pourquoi associe-t-on une LDR à une résistance fixe dans un pont diviseur ?",'La LDR est passive : sa résistance seule ne donne pas de tension, le pont la convertit en une tension mesurable','Pour amplifier le signal de la LDR','Pour filtrer la lumière parasite','Pour rendre la LDR sensible à la température',"Un capteur résistif varie en ohms, mais le CAN mesure des volts. Le pont diviseur transforme la variation de résistance en variation de tension."],
+['pont',"Alimentation 5 V, LDR en haut, R = 1 kΩ en bas, Us mesurée aux bornes de R. L'éclairement augmente. Que fait Us ?",'Elle augmente','Elle diminue','Elle ne change pas','Elle s\'annule',"La résistance de la LDR diminue quand la lumière augmente. Us = 5·R/(R + R_LDR) : le dénominateur baisse, donc Us augmente."],
+['pont',"Un signal varie de 0 à 10 V mais l'entrée du CAN accepte 0 à 5 V. Quelle solution ?",'Un pont diviseur avec R1 = R2','Un amplificateur d\'amplification A = 2','Un filtre passe-bas','Un comparateur',"Il faut atténuer : un pont diviseur R1 = R2 divise la tension par 2, donc 0–10 V devient 0–5 V."],
+['pont',"Vcc = 9 V, R1 = 2 kΩ, R2 = 1 kΩ. Quelle est la tension Us aux bornes de R2 ?",'3 V','6 V','4,5 V','9 V',"Us = 9 × 1 / (2+1) = 3 V."],
+['pont',"Dans un pont diviseur non chargé, quel courant traverse R1 et R2 ?",'I = Vcc / (R1 + R2), le même dans les deux','I = Vcc / R2 seulement','Deux courants différents','Aucun courant',"R1 et R2 sont en série : un seul courant I = Vcc/(R1+R2) les traverse."],
+['pont',"On branche une charge de faible résistance en parallèle de R2. Que devient Us ?",'Elle diminue','Elle augmente','Elle ne change pas','Elle double',"R2 en parallèle avec la charge donne une résistance plus petite que R2 : sa part de la tension diminue. La charge doit avoir une résistance très grande devant R2."],
+['pont',"Vcc = 5 V et R1 = 4 kΩ. Quelle valeur de R2 donne Us = 1 V ?",'1 kΩ','4 kΩ','2 kΩ','0,25 kΩ',"Us/Vcc = 1/5 = R2/(R1+R2), donc R1 = 4·R2. Avec R1 = 4 kΩ, R2 = 1 kΩ."],
+['pont',"Dans un pont diviseur, la tension Us est toujours…",'inférieure ou égale à Vcc','supérieure à Vcc','égale à Vcc/2','négative',"R2/(R1+R2) est une fraction comprise entre 0 et 1 : Us ne dépasse jamais Vcc."],
+
+['can',"Quel est le rôle d'un CAN ?",'Convertir une tension analogique en un mot binaire','Convertir un nombre binaire en tension analogique','Amplifier le signal d\'un capteur','Éliminer le bruit d\'un signal',"CAN : convertisseur analogique-numérique. Il transforme une tension continue en un nombre que le microcontrôleur sait traiter."],
+['can',"Quel est le rôle d'un CNA ?",'Convertir un nombre binaire en tension analogique','Convertir une tension en nombre binaire','Mémoriser une tension','Filtrer un signal',"CNA : convertisseur numérique-analogique. C'est l'opération inverse du CAN."],
+['can',"Combien de valeurs différentes un CAN 10 bits peut-il fournir ?",'1 024','10','100','512',"n bits donnent 2ⁿ valeurs : 2¹⁰ = 1 024 (de 0 à 1 023)."],
+['can',"Combien de valeurs différentes un CAN 8 bits peut-il fournir ?",'256','8','128','255',"2⁸ = 256 valeurs, de 0 à 255."],
+['can',"Quelle est la formule du quantum d'un CAN à n bits ?",'q = V_FSR / 2ⁿ','q = V_FSR × 2ⁿ','q = V_FSR / n','q = 2ⁿ / V_FSR',"Le quantum est le plus petit pas de tension que le CAN distingue : l'étendue V_FSR répartie sur 2ⁿ valeurs."],
+['can',"CAN 10 bits, V_FSR = 5 V. Quel est le quantum ?",'≈ 4,88 mV','≈ 19,5 mV','5 mV exactement','≈ 0,5 V',"q = 5 / 1024 ≈ 0,00488 V = 4,88 mV."],
+['can',"CAN 8 bits, V_FSR = 5 V. Quel est le quantum ?",'≈ 19,53 mV','≈ 4,88 mV','≈ 39 mV','5 mV',"q = 5 / 256 ≈ 0,01953 V = 19,53 mV."],
+['can',"Quand on augmente le nombre de bits du CAN…",'le quantum diminue et la résolution s\'améliore','le quantum augmente','la tension pleine échelle augmente','rien ne change',"Plus il y a de bits, plus il y a de valeurs (2ⁿ), donc des pas plus fins : q = V_FSR/2ⁿ diminue."],
+['can',"Quelle est la valeur numérique maximale N d'un CAN 10 bits ?",'1 023','1 024','1 000','511',"Les valeurs vont de 0 à 2ⁿ − 1 : le maximum est 1 023."],
+['can',"CAN 10 bits, V_FSR = 5 V, Ve = 2,5 V. Quelle est la valeur de N ?",'512','1 024','256','500',"q = 5/1024, N = Ve / q = 2,5 × 1024 / 5 = 512."],
+['can',"Comment s'écrit 512 en binaire sur 10 bits ?",'10 0000 0000','01 0000 0000','11 1111 1111','10 0000 0001',"512 = 2⁹ : seul le bit de poids fort (le 10ᵉ) vaut 1. En hexadécimal, 0x200."],
+['can',"Que renvoie analogRead() sur un Arduino Nano ?",'Un entier de 0 à 1 023 (CAN 10 bits, 0–5 V)','Un entier de 0 à 255','Une tension en volts','Un entier de 0 à 4 095',"Le CAN de l'Arduino Nano a 10 bits sur 0–5 V : 1 024 valeurs possibles, de 0 à 1 023."],
+['can',"Que représente la tension pleine échelle V_FSR d'un CAN ?",'La tension maximale que le CAN peut convertir (sa référence)','La tension d\'alimentation du capteur','Le plus petit pas de conversion','La tension de bruit du CAN',"V_FSR (full scale range) est l'étendue de mesure : au-delà, le CAN sature à sa valeur maximale."],
+['can',"CAN 8 bits, V_FSR = 5 V, Ve = 2,22 V. Quelle est la valeur de N ?",'113','114','111','222',"q = 5/256 = 19,53 mV. Ve/q = 113,66 : N est la partie entière, donc 113 (0111 0001 en binaire, 0x71)."],
+['can',"0x71 est une valeur hexadécimale. Que vaut-elle en décimal ?",'113','71','117','161',"0x71 = 7 × 16 + 1 = 113."],
+['can',"CAN 10 bits, V_FSR = 5 V, N = 300. Quelle est la tension d'entrée approximative ?",'≈ 1,46 V','≈ 0,3 V','≈ 3 V','≈ 6,1 V',"Ve ≈ N × q = 300 × 4,88 mV ≈ 1,46 V."],
+['can',"Un capteur délivre 0 à 100 mV. On le branche directement sur un CAN 10 bits (0–5 V). Quelle valeur maximale de N obtient-on ?",'≈ 20 : la résolution est très mauvaise','1 023','100','200',"N = 0,1 / 0,00488 ≈ 20. Le signal n'utilise que 2 % de la plage du CAN : il faut l'amplifier."],
+['can',"Pour la même tension V_FSR, quel CAN a la meilleure résolution ?",'12 bits','8 bits','10 bits','Ils sont équivalents',"Le plus grand nombre de bits donne le plus petit quantum : 5/4096 ≈ 1,22 mV pour 12 bits."],
+['can',"Que vaut le nombre binaire 1010 en décimal ?",'10','5','12','8',"1010 = 1×8 + 0×4 + 1×2 + 0×1 = 10."],
+['can',"Pourquoi N est-il la partie entière de Ve / q ?",'Le CAN ne distingue pas deux tensions comprises dans un même pas de quantification','Parce que Ve est toujours un entier','Pour éviter les valeurs négatives','Parce que le CAN arrondit toujours au supérieur',"Toutes les tensions d'un même intervalle [N·q ; (N+1)·q[ donnent la même valeur N : c'est l'erreur de quantification."],
+
+['ampli',"Quelle est la définition de l'amplification A d'un amplificateur ?",'A = Vs / Ve (sans unité)','A = Ve / Vs','A = Vs − Ve (en volts)','A = Vs × Ve',"L'amplification est le rapport de la tension de sortie sur la tension d'entrée. C'est un nombre sans unité."],
+['ampli',"Quelle relation lie le gain G (en dB) à l'amplification A ?",'G = 20 · log(A)','G = log(A)','G = 10 · A','G = A / 20',"Le gain G s'exprime en décibels : G = 20·log(Vs/Ve) = 20·log(A). L'amplification A est un rapport, le gain G est sa version logarithmique."],
+['ampli',"Quelle est la différence entre l'amplification A et le gain G ?",'A est un rapport sans unité (Vs/Ve), G est le même rapport exprimé en décibels','A est en décibels, G est sans unité','Ce sont deux noms de la même grandeur, en volts','A concerne le courant, G la tension',"A = Vs/Ve (par exemple 10). G = 20·log(A) en dB (ici 20 dB). Un gain négatif en dB correspond à une atténuation (A < 1)."],
+['ampli',"Un signal de 0 à 100 mV passe dans un amplificateur d'amplification A = 10. La sortie varie de…",'0 à 1 V','0 à 10 mV','0 à 10 V','0 à 110 mV',"Vs = A × Ve = 10 × 0,1 = 1 V."],
+['ampli',"Un capteur délivre 0 à 0,25 V. Quelle amplification A faut-il pour obtenir 0 à 2,5 V ?",'10','2,5','0,1','25',"A = Vs / Ve = 2,5 / 0,25 = 10."],
+['ampli',"Pourquoi amplifie-t-on le signal d'un capteur avant le CAN ?",'Pour utiliser toute la plage d\'entrée du CAN et gagner en résolution','Pour supprimer le bruit','Pour convertir le signal en numérique','Pour diminuer la consommation',"Un signal faible n'occupe que quelques valeurs de N. Amplifié, il couvre toute l'étendue du CAN."],
+['ampli',"Un amplificateur d'amplification A = 20 délivre 3 V. Quelle est la tension d'entrée ?",'150 mV','60 V','15 mV','1,5 V',"Ve = Vs / A = 3 / 20 = 0,15 V = 150 mV."],
+['ampli',"Quel est le gain G, en décibels, d'un amplificateur d'amplification A = 10 ?",'20 dB','10 dB','100 dB','1 dB',"G = 20·log(A) = 20·log(10) = 20 dB."],
+['ampli',"Alimentation 5 V, amplification A = 10, tension d'entrée 0,8 V. Que se passe-t-il ?",'La sortie sature près de la tension d\'alimentation','La sortie vaut 8 V','La sortie vaut 0,08 V','L\'amplificateur est détruit',"10 × 0,8 = 8 V est impossible avec une alimentation de 5 V : la sortie reste limitée par l'alimentation (saturation) et le signal est écrêté."],
+['ampli',"Quand utilise-t-on un pont diviseur plutôt qu'un amplificateur ?",'Quand le signal dépasse la plage du CAN et doit être atténué','Quand le signal est trop faible','Quand il faut filtrer','Jamais',"Amplifier pour un signal trop petit, atténuer (pont diviseur) pour un signal trop grand : l'objectif est d'adapter le niveau à la plage du CAN."],
+['ampli',"Quelles sont les trois fonctions du conditionnement d'un signal avant le CAN ?",'Amplification, adaptation de niveau, filtrage','Conversion, mémorisation, affichage','Redressement, lissage, stabilisation','Codage, transmission, décodage',"Le conditionnement rend le signal du capteur compatible avec le CAN : bonne amplitude, bon niveau, bruit éliminé."],
+['ampli',"Un capteur délivre 0 à 0,5 V, le CAN accepte 0–5 V. Avec une amplification A = 10, le signal utilise…",'toute la plage du CAN','la moitié de la plage','10 % de la plage','plus que la plage (saturation)',"0,5 V × 10 = 5 V, exactement la pleine échelle du CAN."],
+['ampli',"Quel est le gain G, en décibels, d'un amplificateur d'amplification A = 100 ?",'40 dB','100 dB','20 dB','200 dB',"20·log(100) = 20 × 2 = 40 dB."],
+
+['filtre',"Un filtre passe-bas laisse passer…",'les basses fréquences et atténue les hautes','les hautes fréquences et atténue les basses','une bande de fréquences seulement','toutes les fréquences',"Passe-bas : il garde ce qui varie lentement. On l'utilise pour éliminer le bruit haute fréquence."],
+['filtre',"Un filtre passe-haut laisse passer…",'les hautes fréquences et atténue les basses','les basses fréquences et atténue les hautes','une bande de fréquences seulement','aucune fréquence',"Passe-haut : il bloque le continu et les variations lentes."],
+['filtre',"Un filtre passe-bande laisse passer…",'une bande de fréquences comprise entre deux fréquences de coupure','les fréquences inférieures à la fréquence de coupure','les fréquences supérieures à la fréquence de coupure','toutes les fréquences',"Passe-bande : il combine un passe-haut (fc1) et un passe-bas (fc2), avec fc1 < fc2."],
+['filtre',"Quelle est la fréquence de coupure d'un filtre RC du premier ordre ?",'fc = 1 / (2πRC)','fc = 2πRC','fc = RC / 2π','fc = 1 / (RC)',"fc = 1/(2πRC) : plus R ou C est grand, plus fc est basse."],
+['filtre',"Filtre RC avec R = 1 kΩ et C = 1 µF. Quelle est la fréquence de coupure ?",'≈ 159 Hz','≈ 1 kHz','≈ 6,28 Hz','≈ 1,59 kHz',"fc = 1 / (2π × 1000 × 10⁻⁶) ≈ 159 Hz."],
+['filtre',"À la fréquence de coupure, le gain G d'un filtre vaut…",'−3 dB (soit A ≈ 0,707 fois l\'amplification maximale)','0 dB','−20 dB','−6 dB',"Par définition de fc, la puissance est divisée par 2, soit une atténuation de 3 dB."],
+['filtre',"Quel est le rôle d'un filtre placé avant le CAN ?",'Éliminer les fréquences parasites (bruit) situées hors de la bande utile','Augmenter l\'amplitude du signal','Convertir le signal en binaire','Changer la tension d\'alimentation',"Le CAN numérise tout ce qu'il reçoit, bruit compris. Le filtre ne garde que la bande de fréquences utile."],
+['filtre',"Un signal lent de température est perturbé par du 50 Hz du secteur. Quel filtre choisir ?",'Un passe-bas dont fc est très inférieure à 50 Hz','Un passe-haut avec fc = 10 Hz','Un passe-bas avec fc = 1 kHz','Aucun filtre ne convient',"Le signal utile varie lentement : un passe-bas avec fc bien en dessous de 50 Hz laisse passer la température et atténue le parasite."],
+['filtre',"Un passe-bande a fc1 = 159 Hz et fc2 = 1,59 kHz. Quelle est sa bande passante ?",'≈ 1,43 kHz','≈ 1,75 kHz','≈ 159 Hz','≈ 10 Hz',"Δf = fc2 − fc1 = 1 590 − 159 = 1 431 Hz."],
+['filtre',"Comment réalise-t-on un passe-bande avec deux filtres du premier ordre ?",'Un passe-haut (fc1) suivi d\'un passe-bas (fc2), avec fc1 < fc2','Deux passe-bas identiques','Un passe-bas puis un passe-haut avec fc1 > fc2','Un seul condensateur',"Le passe-haut coupe les fréquences sous fc1, le passe-bas celles au-dessus de fc2 : il reste la bande entre les deux."],
+['filtre',"Quelle est la pente d'atténuation d'un filtre du premier ordre ?",'−20 dB par décade','−3 dB par décade','−40 dB par décade','−6 dB par décade',"Au-delà de fc, le gain chute de 20 dB chaque fois que la fréquence est multipliée par 10."],
+['filtre',"On augmente la capacité C d'un filtre RC passe-bas. La fréquence de coupure…",'diminue','augmente','ne change pas','devient nulle',"fc = 1/(2πRC) : C est au dénominateur, donc plus C est grand, plus fc est petite."],
+['filtre',"Comment câble-t-on un filtre RC passe-bas ?",'R en série avec le signal, C entre la sortie et la masse','C en série avec le signal, R entre la sortie et la masse','R et C en parallèle','Un condensateur seul',"Pour un passe-bas, le condensateur court-circuite les hautes fréquences vers la masse. Pour un passe-haut, on échange R et C."],
+['filtre',"Un passe-bande a fc1 = 159 Hz et fc2 = 1,59 kHz. Quelle est sa fréquence centrale f0 = √(fc1 × fc2) ?",'≈ 503 Hz','≈ 875 Hz','≈ 1 431 Hz','≈ 159 Hz',"f0 = √(159 × 1590) = √252 810 ≈ 503 Hz."],
+
+['capt',"Comment varie la résistance d'une LDR ?",'Elle diminue quand l\'éclairement augmente','Elle augmente quand l\'éclairement augmente','Elle ne dépend pas de la lumière','Elle augmente avec la température uniquement',"LDR : Light Dependent Resistor. Dans le noir sa résistance est très grande, en pleine lumière elle chute."],
+['capt',"Comment varie la résistance d'une CTN ?",'Elle diminue quand la température augmente','Elle augmente quand la température augmente','Elle ne dépend pas de la température','Elle reste proportionnelle à la lumière',"CTN : coefficient de température négatif. Une CTP a le comportement inverse."],
+['capt',"Quelle est la caractéristique du capteur de distance Sharp GP2Y0A21 ?",'Sortie analogique non linéaire : la tension diminue quand la distance augmente','Sortie logique tout ou rien','Sortie proportionnelle à la distance','Sortie en fréquence',"La tension de sortie est une fonction non linéaire de la distance (environ 2,3 V à 10 cm, 0,93 V à 30 cm)."],
+['capt',"Quelle est la zone de fonctionnement du capteur Sharp GP2Y0A21 ?",'De 10 à 80 cm : en dessous de 10 cm la mesure n\'est plus fiable','De 0 à 10 cm','De 1 à 5 m','De 0 à 3 cm',"Sous 10 cm la tension redescend (zone morte) : deux distances différentes donneraient la même tension."],
+['capt',"Quelle est la nature du signal de sortie du capteur PIR HC-SR501 ?",'Logique (tout ou rien) : présence ou absence de mouvement','Analogique proportionnelle à la distance','Analogique proportionnelle à la température','Fréquence variable',"Le PIR détecte le mouvement d'une source infrarouge (corps chaud) et délivre un niveau haut ou bas."],
+['capt',"Quels sont les deux réglages du module HC-SR501 ?",'La durée du maintien à l\'état haut et la portée de détection','La fréquence et le gain','La température et l\'humidité','Le seuil de lumière et la tension',"Les deux potentiomètres du module règlent le temps pendant lequel la sortie reste active et la portée (sensibilité)."],
+['capt',"Quel est le comportement d'un amplificateur linéaire intégré (ALI) utilisé en comparateur ?",'Sa sortie prend l\'un de deux états (saturation haute ou basse) selon le signe de V+ − V−','Sa sortie est proportionnelle à V+ − V− sur toute la plage','Sa sortie vaut toujours 0 V','Sa sortie est la moyenne de V+ et V−',"En comparateur, il n'y a pas de rétroaction négative : la sortie bascule entre +Vcc et 0 (ou −Vcc) dès que V+ dépasse V−."],
+['capt',"À l'oscilloscope, une période mesure T = 2 ms. Quelle est la fréquence du signal ?",'500 Hz','2 kHz','50 Hz','0,5 Hz',"f = 1/T = 1 / 0,002 = 500 Hz."],
+['capt',"À l'oscilloscope, un signal occupe 3 divisions en crête à crête avec un calibre de 2 V/div. Quelle est sa tension crête à crête ?",'6 V','1,5 V','3 V','12 V',"Vpp = nombre de divisions × calibre = 3 × 2 = 6 V."],
+['capt',"À l'oscilloscope, une période occupe 4 divisions avec la base de temps 5 ms/div. Quelle est la fréquence du signal ?",'50 Hz','20 Hz','200 Hz','0,8 kHz',"T = 4 × 5 = 20 ms, donc f = 1 / 0,020 = 50 Hz."],
+['capt',"Sur un oscilloscope, à quoi sert le couplage GND ?",'À relier l\'entrée à la masse pour repérer la position du zéro volt','À mesurer un courant','À supprimer les hautes fréquences','À doubler la sensibilité',"Avec GND, l'entrée est coupée du signal : la trace plate indique le niveau 0 V, repère pour lire la tension en DC."],
+['capt',"Sur quelle borne du multimètre branche-t-on le cordon rouge pour mesurer un courant ?",'La borne A','La borne V/Ω','La borne COM','Peu importe : toutes les bornes conviennent',"Le courant se mesure avec la borne A (qui mène à un shunt de très faible résistance, protégé par un fusible). COM reçoit toujours le cordon noir."],
+['capt',"Que se passe-t-il si l'on place un ampèremètre en dérivation aux bornes d'un composant sous tension ?",'Il court-circuite le composant : le courant devient très grand et le fusible peut griller','Il mesure la tension du composant','Il mesure la résistance du composant','Rien : le branchement est équivalent au branchement en série',"La résistance interne d'un ampèremètre est presque nulle. En dérivation, elle court-circuite le composant et provoque un courant énorme."],
+['capt',"On place un voltmètre en série dans un circuit alimenté. Que se passe-t-il ?",'Le courant devient quasi nul et on lit presque la tension de la source','Le voltmètre mesure le courant','Le fusible grille','La mesure est exacte',"Un voltmètre a une résistance interne très grande (de l'ordre de 10 MΩ) : en série, il bloque le courant."],
+['capt',"Pourquoi mesure-t-on une résistance hors tension et composant isolé ?",'L\'ohmmètre injecte son propre courant et les autres composants branchés en parallèle faussent la mesure','Pour ne pas abîmer le cordon rouge','Parce que l\'ohmmètre mesure une tension','Parce que les résistances changent de valeur sous tension',"Si le circuit est alimenté, la mesure est fausse. S'il est hors tension mais que le composant reste connecté, les autres éléments se placent en parallèle avec lui."],
+['capt',"Que fait le couplage AC d'une voie d'oscilloscope ?",'Il supprime la composante continue du signal','Il supprime les hautes fréquences','Il double l\'amplitude','Il mesure le courant',"Le couplage AC place un condensateur en série : seule la partie variable du signal est visible."],
+['capt',"Comment mesure-t-on la valeur d'une résistance avec un multimètre ?",'Composant hors tension et isolé du reste du circuit','Sous tension, en série dans le circuit','Sous tension, en dérivation','En court-circuitant le composant',"L'ohmmètre injecte son propre courant : le circuit ne doit pas être alimenté et le composant doit être isolé, sinon les autres résistances faussent la mesure."],
+['capt',"Quel est l'ordre correct d'une chaîne d'acquisition ?",'Capteur → conditionnement → CAN → microcontrôleur','CAN → capteur → conditionnement → microcontrôleur','Capteur → CAN → conditionnement → microcontrôleur','Microcontrôleur → CAN → capteur → conditionnement',"Le capteur produit une grandeur électrique, le conditionnement l'adapte, le CAN la numérise, puis le microcontrôleur la traite."]
+];
+const QS=RAW.map((r,i)=>({id:i,t:r[0],q:r[1],o:[r[2],r[3],r[4],r[5]],e:r[6]}));
+/* Questions écartées de l'examen blanc : leur énoncé ou leurs propositions donnent une formule, un résultat
+   ou un fait qui répond à une autre question (QCM ou calcul) de la même épreuve. */
+const EXCL=["Quelle est la formule du pont diviseur","Quelle est la formule du quantum","CAN 10 bits, V_FSR = 5 V. Quel est le quantum","CAN 8 bits, V_FSR = 5 V. Quel est le quantum","CAN 8 bits, V_FSR = 5 V, Ve = 2,22 V","0x71 est une valeur","N = 300","Quelle est la définition de l'amplification A","Quelle relation lie le gain G","Quelle est la différence entre l'amplification A et le gain G","d'amplification A = 10 ?","d'amplification A = 100 ?","Quelle est la fréquence de coupure d'un filtre RC","Filtre RC avec R = 1 kΩ et C = 1 µF","Quelle est sa bande passante","fréquence centrale f0","Une résistance de 220 Ω","On applique 5 V aux bornes d'une résistance de 1 kΩ","Deux résistances de 1 kΩ sont en parallèle","Un nœud reçoit 5 mA","période mesure T = 2 ms","3 divisions en crête à crête","4 divisions avec la base de temps 5 ms/div","Comment s'écrit 512","Que renvoie analogRead","valeur numérique maximale N d'un CAN 10 bits","Quand utilise-t-on un pont diviseur plutôt","ampèremètre en dérivation aux bornes","voltmètre en série dans un circuit"];
+QS.forEach(q=>{q.x=EXCL.some(k=>q.q.includes(k))});
+
+/* ============ générateurs d'exercices de calcul ============ */
+function numOK(user,ans,tolRel,tolAbs){
+  const u=parseFloat(String(user).replace(/\s/g,'').replace(',','.'));
+  if(!isFinite(u))return false;
+  return Math.abs(u-ans)<=Math.max(tolAbs||0,(tolRel||0)*Math.abs(ans));
+}
+const RV=[1000,2200,3300,4700,10000,22000];
+const GEN={
+pont(){
+  const V=pick([5,9,12]),R1=pick(RV);let R2=pick(RV);while(R2===R1)R2=pick(RV);
+  const us=V*R2/(R1+R2);
+  return{topic:'pont',q:`Pont diviseur de tension : Vcc = ${V} V, R1 = ${ohm(R1)}, R2 = ${ohm(R2)}. Calcule Us aux bornes de R2.`,unit:'V',ans:us,show:fr(us,3)+' V',
+   check:u=>numOK(u,us,.015,.01),steps:`Us = Vcc × R2 / (R1 + R2)<br><span class="mono">Us = ${V} × ${R2} / (${R1} + ${R2}) = ${fr(us,3)} V</span>`};
+},
+pontLdr(){
+  const RL=pick([500,2000,5000,20000,100000]);const us=5*1000/(1000+RL);
+  return{topic:'pont',q:`Capteur LDR : pont diviseur alimenté en 5 V, LDR en haut et R = 1 kΩ en bas. Us est mesurée aux bornes de R. Pour un éclairement donné, R_LDR = ${ohm(RL)}. Calcule Us.`,unit:'V',ans:us,show:fr(us,3)+' V',
+   check:u=>numOK(u,us,.015,.01),steps:`Us = 5 × R / (R + R_LDR)<br><span class="mono">Us = 5 × 1000 / (1000 + ${RL}) = ${fr(us,3)} V</span>`};
+},
+pontR2(){
+  const V=5,R1=pick([1000,2000,3000,5000,10000]);const ratio=pick([.2,.4,.5,.6]);
+  const R2=R1*ratio/(1-ratio);const us=V*ratio;
+  return{topic:'pont',q:`On veut obtenir Us = ${fr(us,2)} V avec un pont diviseur alimenté en Vcc = 5 V, où R1 = ${ohm(R1)}. Quelle valeur de R2 faut-il, en kΩ ?`,unit:'kΩ',ans:R2/1000,show:fr(R2/1000,3)+' kΩ',
+   check:u=>numOK(u,R2/1000,.015,.005),steps:`Us/Vcc = R2/(R1+R2) = ${fr(ratio,2)}<br><span class="mono">R2 = R1 × ${fr(ratio,2)} / (1 − ${fr(ratio,2)}) = ${fr(R2,0)} Ω = ${fr(R2/1000,3)} kΩ</span>`};
+},
+ohm(){
+  const v=rint(0,2);
+  if(v===0){const R=pick([100,220,470,1000,2200,4700]),U=pick([3.3,5,9,12]);const I=U/R*1000;
+    return{topic:'lois',q:`Une résistance de ${ohm(R)} est soumise à une tension de ${fr(U,1)} V. Calcule l'intensité du courant, en mA.`,unit:'mA',ans:I,show:fr(I,3)+' mA',check:u=>numOK(u,I,.015,.005),steps:`I = U / R<br><span class="mono">I = ${U} / ${R} = ${fr(I/1000,5)} A = ${fr(I,3)} mA</span>`};}
+  if(v===1){const R=pick([100,220,470,1000,2200]),I=pick([2,5,10,20,50]);const U=R*I/1000;
+    return{topic:'lois',q:`Une résistance de ${ohm(R)} est traversée par un courant de ${I} mA. Calcule la tension à ses bornes, en V.`,unit:'V',ans:U,show:fr(U,3)+' V',check:u=>numOK(u,U,.015,.005),steps:`U = R × I<br><span class="mono">U = ${R} × ${fr(I/1000,3)} = ${fr(U,3)} V</span>`};}
+  const U=pick([3.3,5,9,12]),I=pick([2,4,5,10,20]);const R=U/I*1000;
+  return{topic:'lois',q:`Un dipôle soumis à ${fr(U,1)} V est traversé par ${I} mA. Quelle est sa résistance, en Ω ?`,unit:'Ω',ans:R,show:fr(R,1)+' Ω',check:u=>numOK(u,R,.015,.5),steps:`R = U / I<br><span class="mono">R = ${U} / ${fr(I/1000,3)} = ${fr(R,1)} Ω</span>`};
+},
+assoc(){
+  if(Math.random()<.5){const a=pick([1,2,3,4.7]),b=pick([1,2.2,3.3,10]),c=pick([0.47,1,2.2,4.7]);const s=a+b+c;
+    return{topic:'lois',q:`Trois résistances de ${fr(a)} kΩ, ${fr(b)} kΩ et ${fr(c)} kΩ sont placées en série. Quelle est la résistance équivalente, en kΩ ?`,unit:'kΩ',ans:s,show:fr(s,3)+' kΩ',check:u=>numOK(u,s,.01,.005),steps:`En série : Req = R1 + R2 + R3<br><span class="mono">Req = ${fr(a)} + ${fr(b)} + ${fr(c)} = ${fr(s,3)} kΩ</span>`};}
+  const a=pick([1,2,3,4,6,12]);let b=pick([1,2,3,4,6,12]);const p=a*b/(a+b);
+  return{topic:'lois',q:`Deux résistances de ${a} kΩ et ${b} kΩ sont placées en parallèle. Quelle est la résistance équivalente, en kΩ ?`,unit:'kΩ',ans:p,show:fr(p,3)+' kΩ',check:u=>numOK(u,p,.015,.005),steps:`En parallèle : Req = R1 × R2 / (R1 + R2)<br><span class="mono">Req = ${a} × ${b} / (${a} + ${b}) = ${fr(p,3)} kΩ</span>`};
+},
+noeud(){
+  const i3=rint(2,9),i2=rint(2,9),i1=i2+i3;const askIn=Math.random()<.5;
+  if(askIn)return{topic:'lois',q:`Loi des nœuds : au nœud A, un courant I1 arrive. Il repart par deux branches : I2 = ${i2} mA et I3 = ${i3} mA. Calcule I1, en mA.`,unit:'mA',ans:i1,show:i1+' mA',check:u=>numOK(u,i1,0,.01),steps:`Somme des courants entrants = somme des courants sortants<br><span class="mono">I1 = I2 + I3 = ${i2} + ${i3} = ${i1} mA</span>`};
+  return{topic:'lois',q:`Loi des nœuds : au nœud A, un courant I1 = ${i1} mA arrive. Il repart par deux branches : I2 = ${i2} mA et I3. Calcule I3, en mA.`,unit:'mA',ans:i3,show:i3+' mA',check:u=>numOK(u,i3,0,.01),steps:`I1 = I2 + I3, donc<br><span class="mono">I3 = I1 − I2 = ${i1} − ${i2} = ${i3} mA</span>`};
+},
+maille(){
+  const E=pick([5,9,12]),U1=pick([1,2,3,4]);const U2=E-U1;
+  return{topic:'lois',q:`Loi des mailles : une source de ${E} V alimente deux résistances R1 et R2 en série. On mesure U1 = ${U1} V aux bornes de R1. Quelle est la tension U2 aux bornes de R2, en V ?`,unit:'V',ans:U2,show:U2+' V',check:u=>numOK(u,U2,0,.01),steps:`E = U1 + U2, donc<br><span class="mono">U2 = ${E} − ${U1} = ${U2} V</span>`};
+},
+quantum(){
+  const n=pick([8,10,12]),F=pick([5,3.3]);const q=F*1000/Math.pow(2,n);
+  return{topic:'can',q:`Un CAN ${n} bits a une tension pleine échelle V_FSR = ${fr(F,1)} V. Calcule son quantum q, en mV.`,unit:'mV',ans:q,show:fr(q,3)+' mV',check:u=>numOK(u,q,.015,.005),steps:`q = V_FSR / 2<sup>n</sup><br><span class="mono">q = ${F} / 2<sup>${n}</sup> = ${F} / ${Math.pow(2,n)} = ${fr(q,3)} mV</span>`};
+},
+nCan(){
+  const n=pick([8,10,12]),F=5,L=Math.pow(2,n),q=F/L;
+  const N0=rint(Math.floor(L*.08),Math.floor(L*.92));const Ve=Math.round((N0+rint(25,75)/100)*q*1000)/1000;
+  const N=Math.min(L-1,Math.floor(Ve/q+1e-9));
+  return{topic:'can',q:`Un CAN ${n} bits a une tension pleine échelle V_FSR = ${F} V. La tension d'entrée est Ve = ${fr(Ve,3)} V. Quelle valeur décimale N le CAN fournit-il ?`,unit:'',ans:N,show:String(N),
+   check:u=>numOK(u,N,0,.01),steps:`q = ${F} / 2<sup>${n}</sup> = ${fr(q*1000,3)} mV<br><span class="mono">N = partie entière de Ve / q = ${fr(Ve/q,2)} → ${N}</span><br>En binaire : <span class="mono">${bin4(bin(N,n))}</span> · en hexadécimal : <span class="mono">0x${N.toString(16).toUpperCase()}</span>`};
+},
+conv(){
+  const N=rint(17,250),hex=Math.random()<.5;
+  if(hex)return{topic:'can',q:`Un CAN 8 bits fournit N = ${N} (décimal). Écris cette valeur en hexadécimal (sans préfixe, ex. : 3C).`,unit:'',ans:N,show:'0x'+N.toString(16).toUpperCase(),text:true,placeholder:'ex. 3C',
+   check:u=>{const s=String(u).trim().replace(/^0x/i,'').replace(/\s/g,'');return /^[0-9a-f]+$/i.test(s)&&parseInt(s,16)===N},steps:`${N} = ${Math.floor(N/16)} × 16 + ${N%16}<br><span class="mono">${N} = 0x${N.toString(16).toUpperCase()} = ${bin4(bin(N,8))} en binaire</span>`};
+  return{topic:'can',q:`Un CAN 8 bits fournit N = ${N} (décimal). Écris cette valeur en binaire sur 8 bits.`,unit:'',ans:N,show:bin4(bin(N,8)),text:true,placeholder:'8 chiffres 0 ou 1',
+   check:u=>{const s=String(u).replace(/\s/g,'');return /^[01]+$/.test(s)&&parseInt(s,2)===N},steps:`Décompose en puissances de 2 (128, 64, 32, 16, 8, 4, 2, 1)<br><span class="mono">${N} = ${bin4(bin(N,8))}</span> (soit 0x${N.toString(16).toUpperCase()})`};
+},
+veCan(){
+  const n=pick([8,10]),F=5,L=Math.pow(2,n),q=F/L,N=rint(20,L-20);const Ve=N*q;
+  return{topic:'can',q:`Un CAN ${n} bits (V_FSR = 5 V) fournit N = ${N}. Calcule la tension d'entrée approximative Ve = N × q, en V.`,unit:'V',ans:Ve,show:fr(Ve,3)+' V',
+   check:u=>numOK(u,Ve,.015,.01),steps:`q = 5 / ${L} = ${fr(q*1000,3)} mV<br><span class="mono">Ve ≈ N × q = ${N} × ${fr(q,6)} = ${fr(Ve,3)} V</span>`};
+},
+gain(){
+  const v=pick([50,100,200,250,500]);const G=5000/v;
+  return{topic:'ampli',q:`Un capteur délivre une tension de 0 à ${v} mV. L'entrée du CAN accepte 0 à 5 V. Quelle amplification A faut-il appliquer pour utiliser toute la plage du CAN ?`,unit:'',ans:G,show:fr(G,2),check:u=>numOK(u,G,.01,.005),steps:`A = Vs / Ve<br><span class="mono">A = 5 / ${fr(v/1000,3)} = ${fr(G,2)}</span><br>Soit un gain G = 20·log(${fr(G,2)}) = ${fr(20*Math.log10(G),1)} dB`};
+},
+db(){
+  if(Math.random()<.5){const A=pick([0.1,2,10,50,100,1000]);const g=20*Math.log10(A);
+    return{topic:'ampli',q:`Un amplificateur a une amplification A = ${fr(A,1)}. Quel est son gain G, en dB ? (G = 20·log A)`,unit:'dB',ans:g,show:fr(g,1)+' dB',check:u=>numOK(u,g,.02,.15),steps:`G = 20 · log(A)<br><span class="mono">G = 20 × log(${fr(A,1)}) = ${fr(g,1)} dB</span>${A<1?'<br>Gain négatif : le signal est atténué.':''}`};}
+  const g=pick([6,20,26,40,60]);const A=Math.pow(10,g/20);
+  return{topic:'ampli',q:`Un amplificateur a un gain G = ${g} dB. Quelle est son amplification A (sans unité) ?`,unit:'',ans:A,show:fr(A,2),check:u=>numOK(u,A,.03,.01),steps:`G = 20·log(A), donc A = 10<sup>G/20</sup><br><span class="mono">A = 10<sup>${g}/20</sup> = ${fr(A,2)}</span>`};
+},
+chaine(){
+  const v=pick([100,200,300,400]),G=pick([5,10]);const Vs=v*G/1000;const N=Math.floor(Math.round(Vs*1024/5*1e6)/1e6);
+  return{topic:'ampli',q:`Un capteur délivre 0 à ${v} mV. Il est amplifié avec une amplification A = ${G}, puis converti par un CAN 10 bits (V_FSR = 5 V). Quelle est la valeur maximale de N ?`,unit:'',ans:N,show:String(N),check:u=>numOK(u,N,0,1),steps:`Vs max = A × Ve max = ${G} × ${fr(v/1000,3)} = ${fr(Vs,3)} V<br><span class="mono">N = Vs / q = ${fr(Vs,3)} × 1024 / 5 = ${fr(Vs*1024/5,1)} → ${N}</span>`};
+},
+fc(){
+  const R=pick([1000,2200,4700,10000,100000]),C=pick([1e-8,1e-7,1e-6,1e-5]);const f=1/(2*Math.PI*R*C);
+  return{topic:'filtre',q:`Un filtre RC passe-bas est réalisé avec R = ${ohm(R)} et C = ${cap(C)}. Calcule sa fréquence de coupure fc, en Hz.`,unit:'Hz',ans:f,show:fr(f,1)+' Hz',check:u=>numOK(u,f,.02,.05),steps:`fc = 1 / (2πRC)<br><span class="mono">fc = 1 / (2π × ${R} × ${C}) = ${fr(f,2)} Hz</span>`};
+},
+bande(){
+  const R1=pick([1000,2200]),C1=pick([1e-6,4.7e-7]),R2=pick([10000,22000]),C2=pick([1e-8,4.7e-9]);
+  const f1=1/(2*Math.PI*R1*C1),f2=1/(2*Math.PI*R2*C2),d=f2-f1;
+  return{topic:'filtre',q:`Passe-bande = passe-haut puis passe-bas. Passe-haut : R1 = ${ohm(R1)}, C1 = ${cap(C1)}. Passe-bas : R2 = ${ohm(R2)}, C2 = ${cap(C2)}. Calcule la bande passante Δf = fc2 − fc1, en Hz.`,unit:'Hz',ans:d,show:fr(d,0)+' Hz',check:u=>numOK(u,d,.03,1),steps:`fc1 = 1/(2π·R1·C1) = ${fr(f1,1)} Hz<br>fc2 = 1/(2π·R2·C2) = ${fr(f2,1)} Hz<br><span class="mono">Δf = ${fr(f2,1)} − ${fr(f1,1)} = ${fr(d,0)} Hz</span>`};
+},
+ctn(){
+  const T=pick([[20,12500],[30,8059],[40,5344],[60,2530]]);const R7=10000;const N=Math.floor(1024*R7/(R7+T[1]));const Vt=5*R7/(R7+T[1]);
+  return{topic:'capt',q:`Capteur CTN : à ${T[0]} °C, Rctn = ${ohm(T[1])}. Elle est placée dans un pont diviseur alimenté en 5 V avec R7 = 10 kΩ, la tension Vt étant mesurée aux bornes de R7. Le CAN a 10 bits (V_FSR = 5 V). Quelle valeur de N obtient-on ?`,unit:'',ans:N,show:String(N),check:u=>numOK(u,N,0,1),steps:`Vt = 5 × R7 / (R7 + Rctn) = 5 × 10 / (10 + ${fr(T[1]/1000,3)}) = ${fr(Vt,3)} V<br><span class="mono">N = Vt / q = ${fr(Vt,3)} × 1024 / 5 = ${fr(Vt*1024/5,1)} → ${N}</span>`};
+},
+scope(){
+  const r=Math.random();
+  if(r<.34){const d=pick([2,2.5,4,5]),b=pick([0.5,1,2,5,10]);const T=d*b,f=1000/T;
+    return{topic:'capt',q:`À l'oscilloscope, une période occupe ${fr(d,1)} divisions avec la base de temps ${fr(b,1)} ms/div. Calcule la fréquence du signal, en Hz.`,unit:'Hz',ans:f,show:fr(f,1)+' Hz',check:u=>numOK(u,f,.01,.01),steps:`T = divisions × base de temps<br><span class="mono">T = ${fr(d,1)} × ${fr(b,1)} = ${fr(T,1)} ms</span><br><span class="mono">f = 1 / T = 1 / ${fr(T/1000,4)} = ${fr(f,1)} Hz</span>`};}
+  if(r<.67){const T=pick([0.5,1,2,4,5,10]);const f=1000/T;
+    return{topic:'capt',q:`À l'oscilloscope, la période d'un signal vaut T = ${fr(T,1)} ms. Calcule sa fréquence, en Hz.`,unit:'Hz',ans:f,show:fr(f,1)+' Hz',check:u=>numOK(u,f,.01,.01),steps:`f = 1 / T<br><span class="mono">f = 1 / ${fr(T/1000,4)} = ${fr(f,1)} Hz</span>`};}
+  const d=pick([2,2.5,3,4,5]),c=pick([0.5,1,2,5]);const v=d*c;
+  return{topic:'capt',q:`À l'oscilloscope, un signal occupe ${fr(d,1)} divisions crête à crête avec le calibre ${fr(c,1)} V/div. Quelle est sa tension crête à crête, en V ?`,unit:'V',ans:v,show:fr(v,2)+' V',check:u=>numOK(u,v,.01,.005),steps:`Vpp = divisions × calibre<br><span class="mono">Vpp = ${fr(d,1)} × ${fr(c,1)} = ${fr(v,2)} V</span>`};
+}
+};
+const GROUPS={pont:['pont','pontLdr','pontR2'],lois:['ohm','assoc','noeud','maille'],can:['quantum','nCan','conv','veCan'],ampli:['gain','chaine','db'],filtre:['fc','bande'],capt:['ctn','scope']};
+function genCalc(topic){
+  const keys=topic==='all'?[].concat(...Object.values(GROUPS)):GROUPS[topic];
+  return GEN[pick(keys)]();
+}
+
+/* ============ moteurs d'affichage QCM et calcul ============ */
+function prepQcm(q){
+  const idx=shuffle([0,1,2,3]);
+  return{topic:q.t,q:q.q,opts:idx.map(i=>q.o[i]),correct:idx.indexOf(0),e:q.e,kind:'qcm'};
+}
+function askQcm(box,item,silent,cb){
+  const L='ABCD';
+  box.innerHTML=`<p class="qtext">${esc(item.q)}</p><div class="opts" id="opts">${item.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`).join('')}</div><div id="fb"></div>`;
+  const t0=performance.now();
+  box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+    if(performance.now()-t0<450)return; /* évite qu'un double clic sur « Suivante » réponde à la question suivante */
+    const i=+b.dataset.i,ok=i===item.correct;
+    box.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    if(silent){b.classList.add('sel');}
+    else{b.classList.add(ok?'good':'bad');box.querySelector(`.opt[data-i="${item.correct}"]`).classList.add('good');
+      $('#fb').innerHTML=`<div class="fb ${ok?'':'ko'}"><b>${ok?'Bonne réponse':'Pas tout à fait'}</b>${esc(item.e)}</div>`;}
+    item.given=item.opts[i];item.ok=ok;item.answerText=item.opts[item.correct];
+    cb(ok);
+  }));
+}
+function askCalc(box,item,silent,cb){
+  box.innerHTML=`<p class="qtext">${item.q}</p><form class="ans" id="calcForm" autocomplete="off"><input id="calc-answer" name="answer" inputmode="${item.text?'text':'decimal'}" aria-label="Ta réponse" placeholder="${item.placeholder||'ta réponse'}"><span class="u">${item.unit||''}</span><button class="btn" type="submit" id="calc-submit">Valider</button></form><div id="fb"></div>`;
+  const inp=box.querySelector('#calc-answer');if(!silent)setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},0);
+  box.querySelector('#calcForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const v=inp.value.trim();if(!v){inp.focus();return}
+    const ok=item.check(v);inp.disabled=true;box.querySelector('#calc-submit').disabled=true;
+    item.given=v+(item.unit?' '+item.unit:'');item.ok=ok;item.answerText=item.show;
+    if(!silent)$('#fb').innerHTML=`<div class="fb ${ok?'':'ko'}"><b>${ok?'Bonne réponse':'Résultat attendu : '+item.show}</b><div class="steps">${item.steps}</div></div>`;
+    cb(ok);
+  });
+}
+
+/* ============ vues ============ */
+const view=$('#view');
+let tab='cours';
+const TABS=['cours','qcm','calculs','examen'];
+function go(t){if(!TABS.includes(t))t='cours';tab=t;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ({cours:renderCours,qcm:renderQcm,calculs:renderCalculs,examen:renderExam})[t]();window.scrollTo({top:0});}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.tab}));
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+
+/* ---------- Quiz ---------- */
+let qz=null,qzTopic='all';
+function topicChips(cur,id){return `<div class="chips" id="${id}" role="group" aria-label="Thème">`+[['all','Tous les thèmes'],...Object.entries(TOPICS)].map(([k,v])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')+'</div>'}
+function renderQcm(){
+  if(!qz){
+    view.innerHTML=`<h2>QCM</h2><p class="lead">Dix questions tirées au hasard. La correction s'affiche après chaque réponse.</p>${topicChips(qzTopic,'qz-topics')}<div class="row"><button class="btn" id="qz-start" type="button">Commencer</button><span class="small" id="qz-count"></span></div>`;
+    const upd=()=>{const n=QS.filter(q=>qzTopic==='all'||q.t===qzTopic).length;$('#qz-count').textContent=`${n} questions disponibles`};upd();
+    $('#qz-topics').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;qzTopic=b.dataset.k;$('#qz-topics').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));upd()});
+    $('#qz-start').addEventListener('click',()=>{const pool=QS.filter(q=>qzTopic==='all'||q.t===qzTopic);qz={list:shuffle(pool).slice(0,10).map(prepQcm),i:0,score:0,wrong:[]};renderQcm()});
+    return;
+  }
+  if(qz.i>=qz.list.length){
+    const n=qz.list.length;
+    view.innerHTML=`<div class="card"><div class="small">Résultat</div><div class="score">${qz.score} / ${n}</div><p>${qz.score===n?'Sans faute.':qz.score>=n*.7?'Bon niveau, relis les erreurs ci-dessous.':'Reprends la fiche de cours des thèmes manqués, puis recommence.'}</p>
+    ${qz.wrong.length?`<div class="rev">${qz.wrong.map(w=>`<div class="it ko"><b>${esc(w.q)}</b><div class="m">Ta réponse : ${esc(w.given)}</div><div>Réponse attendue : <b>${esc(w.answerText)}</b></div><div class="small">${esc(w.e)}</div></div>`).join('')}</div>`:''}
+    <div class="row"><button class="btn" id="qz-again" type="button">Rejouer</button><button class="btn ghost" id="qz-back" type="button">Changer de thème</button></div></div>`;
+    $('#qz-again').addEventListener('click',()=>{const pool=QS.filter(q=>qzTopic==='all'||q.t===qzTopic);qz={list:shuffle(pool).slice(0,10).map(prepQcm),i:0,score:0,wrong:[]};renderQcm()});
+    $('#qz-back').addEventListener('click',()=>{qz=null;renderQcm()});return;
+  }
+  const item=qz.list[qz.i],n=qz.list.length;
+  view.innerHTML=`<div class="card"><div class="qhead"><span>Question ${qz.i+1} / ${n}</span><span>${TOPICS[item.topic]}</span></div><div class="qprog"><i style="width:${100*qz.i/n}%"></i></div><div id="qbox"></div><div class="row" id="nextRow" hidden><button class="btn" id="qz-next" type="button">${qz.i+1<n?'Question suivante':'Voir le résultat'}</button></div></div>`;
+  view.scrollIntoView({block:'start'});
+  askQcm($('#qbox'),item,false,ok=>{record(item.topic,ok);if(ok)qz.score++;else qz.wrong.push(item);$('#nextRow').hidden=false;$('#qz-next').focus();});
+  $('#qz-next').addEventListener('click',()=>{qz.i++;renderQcm()});
+}
+
+/* ---------- Calculs ---------- */
+let calcTopic='all',calcItem=null,calcStreak=0;
+function renderCalculs(){
+  view.innerHTML=`<h2>Exercices de calcul</h2><p class="lead">Les valeurs changent à chaque exercice. Écris le résultat avec la virgule ou le point. Une petite marge d'arrondi est acceptée.</p>${topicChips(calcTopic,'calc-topics')}<div class="card"><div class="qhead"><span id="calc-t"></span><span>Série : <b id="calc-s">${calcStreak}</b></span></div><div id="cbox"></div><div class="row" id="cnext" hidden><button class="btn" id="calc-next" type="button">Exercice suivant</button></div></div>`;
+  $('#calc-topics').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;calcTopic=b.dataset.k;calcStreak=0;renderCalculs()});
+  const next=()=>{calcItem=genCalc(calcTopic);$('#calc-t').textContent=TOPICS[calcItem.topic];$('#cnext').hidden=true;$('#calc-s').textContent=calcStreak;
+    askCalc($('#cbox'),calcItem,false,ok=>{record(calcItem.topic,ok);calcStreak=ok?calcStreak+1:0;$('#calc-s').textContent=calcStreak;$('#cnext').hidden=false;$('#calc-next').focus();})};
+  $('#calc-next').addEventListener('click',next);next();
+}
+
+/* ---------- Examen blanc ---------- */
+let ex=null;
+function buildExam(){
+  const pool=t=>shuffle(QS.filter(q=>q.t===t&&!q.x));
+  const pq=(t,n)=>pool(t).slice(0,n).map(prepQcm);
+  const qcm=shuffle([].concat(pq('can',3),pq('filtre',1),pq('ampli',1),pq('pont',1),pq('lois',1),pq('capt',1)));
+  const gen=(keys,n)=>shuffle(keys).slice(0,n).map(k=>GEN[k]());
+  const calc=shuffle([].concat(gen(['quantum','nCan','conv','veCan'],3),gen(['pont','pontLdr','pontR2'],2),gen(['gain','chaine','db'],2),gen(['fc','bande'],2),gen(['ohm','assoc','noeud','maille'],2),gen(['ctn','scope'],1)))
+    .map(c=>Object.assign(c,{kind:'calc'}));
+  return{list:qcm.concat(calc),i:0,done:false};
+}
+function renderExam(){
+  if(!ex){
+    view.innerHTML=`<h2>Examen blanc</h2><div class="card"><p>20 questions : 8 QCM puis 12 calculs, réparties sur les thèmes principaux (CAN, pont diviseur, amplification, filtrage, lois de l'électricité, capteurs). Chaque question vaut 1 point. Pas de correction pendant l'épreuve : elle s'affiche à la fin, avec une note sur 20. Les énoncés sont choisis pour ne pas se donner mutuellement les réponses.</p><div class="row"><button class="btn" id="ex-start" type="button">Lancer l'examen</button></div></div>`;
+    $('#ex-start').addEventListener('click',()=>{ex=buildExam();renderExam()});return;
+  }
+  const n=ex.list.length;
+  if(ex.i>=n){
+    const pts=ex.list.filter(x=>x.ok).length,note=pts;
+    view.innerHTML=`<div class="card"><div class="small">Note</div><div class="score">${fr(note,1)} / 20</div><p>${pts} réponses justes sur ${n}.</p><div class="rev">${ex.list.map((x,k)=>`<div class="it ${x.ok?'ok':'ko'}"><div class="m">${k+1}. ${TOPICS[x.topic]} · ${x.ok?'juste':'à revoir'}</div><div>${x.kind==='qcm'?esc(x.q):x.q}</div><div class="m">Ta réponse : ${esc(x.given||'–')}</div>${x.ok?'':`<div>Réponse attendue : <b>${esc(x.answerText)}</b></div>`}<div class="small">${x.kind==='qcm'?esc(x.e):x.steps}</div></div>`).join('')}</div><div class="row"><button class="btn" id="ex-again" type="button">Nouvel examen</button></div></div>`;
+    $('#ex-again').addEventListener('click',()=>{ex=null;renderExam()});return;
+  }
+  const item=ex.list[ex.i];
+  view.innerHTML=`<div class="card"><div class="qhead"><span>Question ${ex.i+1} / ${n}</span><span>${item.kind==='qcm'?'QCM':'Calcul'}</span></div><div class="qprog"><i style="width:${100*ex.i/n}%"></i></div><div id="qbox"></div><div class="row" id="nextRow" hidden><button class="btn" id="ex-next" type="button">${ex.i+1<n?'Question suivante':'Terminer'}</button></div></div>`;
+  view.scrollIntoView({block:'start'});
+  const fn=item.kind==='qcm'?askQcm:askCalc;
+  fn($('#qbox'),item,true,ok=>{record(item.topic,ok);$('#nextRow').hidden=false;$('#ex-next').focus();});
+  $('#ex-next').addEventListener('click',()=>{ex.i++;renderExam()});
+}
+
+/* ---------- Cours ---------- */
+function renderCours(){
+  view.innerHTML=`
+  <h2>Cours</h2>
+  <p class="lead">Les cinq notions à maîtriser pour la séquence, avec un simulateur pour chacune. Les capteurs et les mesures sont en fin de page.</p>
+  <ul class="chain" aria-label="Chaîne d'acquisition"><li>Grandeur physique</li><li class="arrow">→</li><li>Capteur</li><li class="arrow">→</li><li class="key">Conditionnement</li><li class="arrow">→</li><li class="key">CAN</li><li class="arrow">→</li><li>Microcontrôleur</li></ul>
+
+  <details class="fiche" open id="f-lois"><summary><span class="tag">1</span>Lois de l'électricité</summary><div class="body">
+    <span class="formula">U = R × I &nbsp;&nbsp;(U en V, R en Ω, I en A)</span>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>Série</th><th>Parallèle</th></tr></thead><tbody>
+      <tr><td>Courant</td><td>le même partout</td><td>I = I1 + I2 (loi des nœuds)</td></tr>
+      <tr><td>Tension</td><td>U = U1 + U2 (loi des mailles)</td><td>la même aux bornes de chaque branche</td></tr>
+      <tr><td>Résistance équivalente</td><td>Req = R1 + R2</td><td>Req = R1·R2 / (R1 + R2)</td></tr></tbody></table></div>
+    <ul>
+      <li><b>Loi des nœuds</b> : la somme des courants qui entrent dans un nœud est égale à la somme des courants qui en sortent.</li>
+      <li><b>Loi des mailles</b> : dans une maille, la somme algébrique des tensions est nulle (E = U1 + U2 pour deux dipôles en série).</li>
+      <li><b>Puissance</b> : P = U × I (en watts).</li>
+      <li><b>Mesures</b> : l'ampèremètre se place <b>en série</b>, le voltmètre <b>en dérivation</b>.</li>
+    </ul>
+    <p class="note">Convertis toujours avant de calculer : 1 kΩ = 1 000 Ω et 1 mA = 0,001 A. Ne laisse jamais un fil libre sur l'alimentation : un court-circuit fait circuler un courant très élevé.</p>
+
+    <div class="lab"><h4>Simulateur · lois de l'électricité</h4>
+      <div class="chips" id="law-tabs" role="group" aria-label="Loi à animer"><button type="button" class="chip" data-k="ohm" aria-pressed="true">Loi d'Ohm</button><button type="button" class="chip" data-k="sp" aria-pressed="false">Série et parallèle</button><button type="button" class="chip" data-k="nd" aria-pressed="false">Loi des nœuds</button><button type="button" class="chip" data-k="ml" aria-pressed="false">Loi des mailles</button></div>
+
+      <div class="law-panel" data-law="ohm">
+        <svg class="plot mm" viewBox="0 0 340 200" role="img" aria-label="Circuit avec une résistance : les charges circulent plus vite quand le courant augmente">
+          <path class="w" d="M50 96V40H290V160H50V104"/>
+          <rect class="bat" x="34" y="94" width="32" height="12"/><g class="w"><path d="M38 96H62"/><path d="M44 104H56"/></g>
+          <text class="tx" x="24" y="94" style="font-weight:700">+</text>
+          <rect class="part" x="130" y="32" width="80" height="16"/>
+          <text class="tx" x="170" y="22" text-anchor="middle" id="ohm-tr"></text>
+          <text class="tx" x="74" y="104" id="ohm-tu"></text>
+          <text class="big" x="170" y="184" text-anchor="middle" id="ohm-ti"></text>
+          <g id="ohm-dots"></g>
+        </svg>
+        <div class="grid"><div>
+          <div class="ctl"><label for="ohm-u">Tension U aux bornes de la résistance</label><output id="ohm-u-o"></output><input type="range" id="ohm-u" min="0" max="12" step="0.5" value="6"></div>
+          <div class="ctl"><label for="ohm-r">Résistance R</label><output id="ohm-r-o"></output><input type="range" id="ohm-r" min="2" max="4" step="0.02" value="3"></div>
+        </div><div>
+          <dl class="read"><dt>Courant I = U / R</dt><dd class="big" id="ohm-i"></dd><dt>Puissance P = U × I</dt><dd id="ohm-p"></dd><dt>Calcul</dt><dd id="ohm-c"></dd></dl>
+          <div class="small">Double U : I double. Double R : I est divisée par 2.</div>
+        </div></div>
+      </div>
+
+      <div class="law-panel" data-law="sp" hidden>
+        <svg class="plot mm" viewBox="0 0 340 230" role="img" aria-label="Deux résistances en série ou en parallèle avec les courants animés">
+          <g id="sp-ser"><path class="w" d="M40 104V40H300V190H40V112"/>
+            <rect class="part" x="130" y="32" width="60" height="16"/><rect class="part" x="292" y="100" width="16" height="60"/>
+            <text class="tx" x="160" y="22" text-anchor="middle" id="sp-s1"></text><text class="tx" x="280" y="134" text-anchor="end" id="sp-s2"></text></g>
+          <g id="sp-par" style="display:none"><path class="w" d="M40 104V40H250V190H40V112"/><path class="w" d="M150 40V190"/>
+            <rect class="part" x="142" y="90" width="16" height="60"/><rect class="part" x="242" y="90" width="16" height="60"/>
+            <text class="tx" x="166" y="124" id="sp-p1"></text><text class="tx" x="266" y="124" id="sp-p2"></text></g>
+          <rect class="bat" x="24" y="100" width="32" height="12"/><g class="w"><path d="M28 104H52"/><path d="M34 112H46"/></g>
+          <text class="tx" x="14" y="102" style="font-weight:700">+</text><text class="tx" x="62" y="112" id="sp-te"></text>
+          <g id="sp-dots"></g>
+        </svg>
+        <div class="grid"><div>
+          <div class="ctl"><label for="sp-mode">Association</label><select id="sp-mode"><option value="s" selected>Résistances en série</option><option value="p">Résistances en parallèle</option></select></div>
+          <div class="ctl"><label for="sp-e">Tension de la source E</label><output id="sp-e-o"></output><input type="range" id="sp-e" min="1" max="15" step="0.5" value="12"></div>
+          <div class="ctl"><label for="sp-r1">R1</label><output id="sp-r1-o"></output><input type="range" id="sp-r1" min="2" max="4" step="0.02" value="3"></div>
+          <div class="ctl"><label for="sp-r2">R2</label><output id="sp-r2-o"></output><input type="range" id="sp-r2" min="2" max="4" step="0.02" value="3.34"></div>
+        </div><div>
+          <dl class="read"><dt>Résistance équivalente</dt><dd class="big" id="sp-req"></dd><dt>Courant fourni par la source</dt><dd id="sp-it"></dd><dt id="sp-l1"></dt><dd id="sp-v1"></dd><dt id="sp-l2"></dt><dd id="sp-v2"></dd></dl>
+          <div class="small" id="sp-note"></div>
+        </div></div>
+      </div>
+
+      <div class="law-panel" data-law="nd" hidden>
+        <svg class="plot mm" viewBox="0 0 340 200" role="img" aria-label="Nœud où deux courants arrivent et deux courants repartent">
+          <path class="w" d="M20 45H110L170 100L110 155H20"/><path class="w" d="M170 100L230 45H320M170 100L230 155H320"/>
+          <circle cx="170" cy="100" r="6" fill="var(--ink)"/>
+          <text class="tx" x="20" y="34" id="nd-t1"></text><text class="tx" x="20" y="180" id="nd-t2"></text>
+          <text class="tx" x="320" y="34" text-anchor="end" id="nd-t3"></text><text class="tx" x="320" y="180" text-anchor="end" id="nd-t4"></text>
+          <text class="big" x="170" y="24" text-anchor="middle" id="nd-eq"></text>
+          <g id="nd-dots"></g>
+        </svg>
+        <div class="grid"><div>
+          <div class="ctl"><label for="nd-i1">Courant entrant I1</label><output id="nd-i1-o"></output><input type="range" id="nd-i1" min="1" max="15" step="1" value="8"></div>
+          <div class="ctl"><label for="nd-i2">Courant entrant I2</label><output id="nd-i2-o"></output><input type="range" id="nd-i2" min="0" max="15" step="1" value="5"></div>
+          <div class="ctl"><label for="nd-i3">Courant sortant I3</label><output id="nd-i3-o"></output><input type="range" id="nd-i3" min="0" max="13" step="1" value="6"></div>
+        </div><div>
+          <dl class="read"><dt>Somme des courants entrants</dt><dd id="nd-se"></dd><dt>Courant sortant I4 = I1 + I2 − I3</dt><dd class="big" id="nd-i4"></dd><dt>Somme des courants sortants</dt><dd id="nd-ss"></dd></dl>
+          <div class="small">Les charges ne s'accumulent pas dans le nœud : tout ce qui entre ressort.</div>
+        </div></div>
+      </div>
+
+      <div class="law-panel" data-law="ml" hidden>
+        <svg class="plot mm" viewBox="0 0 600 240" role="img" aria-label="Maille avec trois résistances et profil du potentiel le long de la maille">
+          <path class="w" d="M40 104V40H240V190H40V112"/>
+          <rect class="bat" x="24" y="100" width="32" height="12"/><g class="w"><path d="M28 104H52"/><path d="M34 112H46"/></g>
+          <text class="tx" x="14" y="102" style="font-weight:700">+</text><text class="tx" x="62" y="112" id="ml-te"></text>
+          <rect class="part" x="100" y="32" width="60" height="16"/><rect class="part" x="232" y="85" width="16" height="60"/><rect class="part" x="100" y="182" width="60" height="16"/>
+          <text class="tx" x="130" y="22" text-anchor="middle" id="ml-t1"></text><text class="tx" x="130" y="66" text-anchor="middle" id="ml-u1"></text>
+          <text class="tx" x="258" y="112" id="ml-t2"></text><text class="tx" x="258" y="130" id="ml-u2"></text>
+          <text class="tx" x="130" y="216" text-anchor="middle" id="ml-t3"></text><text class="tx" x="130" y="232" text-anchor="middle" id="ml-u3"></text>
+          <g id="ml-chart"></g>
+          <g id="ml-dots"></g>
+        </svg>
+        <div class="grid"><div>
+          <div class="ctl"><label for="ml-e">Tension de la source E</label><output id="ml-e-o"></output><input type="range" id="ml-e" min="3" max="15" step="1" value="12"></div>
+          <div class="ctl"><label for="ml-r1">R1</label><output id="ml-r1-o"></output><input type="range" id="ml-r1" min="2" max="4" step="0.02" value="3"></div>
+          <div class="ctl"><label for="ml-r2">R2</label><output id="ml-r2-o"></output><input type="range" id="ml-r2" min="2" max="4" step="0.02" value="3.3"></div>
+          <div class="ctl"><label for="ml-r3">R3</label><output id="ml-r3-o"></output><input type="range" id="ml-r3" min="2" max="4" step="0.02" value="3.7"></div>
+        </div><div>
+          <dl class="read"><dt>Courant I = E / (R1+R2+R3)</dt><dd id="ml-i"></dd><dt>U1 + U2 + U3</dt><dd id="ml-sum"></dd><dt>Égal à E</dt><dd id="ml-eq"></dd></dl>
+          <div class="small">La bille suit la maille : elle gagne E dans la source puis perd U1, U2 et U3 dans les résistances. Elle revient à 0 V.</div>
+        </div></div>
+      </div>
+    </div>
+  </div></details>
+
+  <details class="fiche" id="f-pont"><summary><span class="tag">2</span>Pont diviseur de tension</summary><div class="body">
+    <p>Deux résistances en série partagent la tension d'alimentation. La tension Us est prise aux bornes de R2.</p>
+    <span class="formula">Us = Vcc × R2 / (R1 + R2)</span>
+    <ul><li>Us est toujours comprise entre 0 et Vcc. Si R1 = R2, Us = Vcc / 2.</li>
+    <li><b>Adapter un niveau</b> : un signal de 0–10 V devient 0–5 V avec R1 = R2.</li>
+    <li><b>Lire un capteur résistif</b> : une LDR ou une CTN est un composant passif. Seule, elle ne fournit pas de tension : le pont diviseur transforme sa variation de résistance en variation de tension. Pour une LDR en haut et R en bas, Us = 5·R / (R + R_LDR) : Us augmente quand l'éclairement augmente.</li>
+    <li>La charge branchée sur Us doit avoir une résistance très grande devant R2, sinon Us diminue.</li></ul>
+    <div class="lab"><h4>Simulateur · pont diviseur</h4><div class="grid"><div>
+      <div class="ctl"><label for="dv-vcc">Vcc</label><output id="dv-vcc-o"></output><input type="range" id="dv-vcc" min="1" max="12" step="0.5" value="5"></div>
+      <div class="ctl"><label for="dv-r1">R1</label><output id="dv-r1-o"></output><input type="range" id="dv-r1" min="2" max="5" step="0.02" value="3"></div>
+      <div class="ctl"><label for="dv-r2">R2</label><output id="dv-r2-o"></output><input type="range" id="dv-r2" min="2" max="5" step="0.02" value="3.3"></div>
+      <dl class="read"><dt>Rapport R2/(R1+R2)</dt><dd id="dv-ratio"></dd><dt>Courant</dt><dd id="dv-i"></dd><dt>Us</dt><dd class="big" id="dv-us"></dd></dl>
+    </div><div><svg class="plot" id="dv-svg" viewBox="0 0 240 190" role="img" aria-label="Schéma du pont diviseur"></svg></div></div></div>
+  </div></details>
+
+  <details class="fiche" id="f-can"><summary><span class="tag">3</span>CAN et CNA</summary><div class="body">
+    <p>Le <b>CAN</b> convertit une tension analogique Ve en un mot binaire de n bits. Le <b>CNA</b> fait l'opération inverse. Le CAN de l'Arduino Nano a 10 bits et accepte 0–5 V.</p>
+    <span class="formula">nombre de valeurs = 2<sup>n</sup> &nbsp;·&nbsp; N va de 0 à 2<sup>n</sup> − 1<br>q = V_FSR / 2<sup>n</sup> &nbsp;·&nbsp; N = partie entière de (Ve / q)</span>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Bits</th><th>Valeurs</th><th>N max</th><th>q pour 5 V</th></tr></thead><tbody>
+      <tr><td>8</td><td>256</td><td>255</td><td>19,53 mV</td></tr><tr><td>10</td><td>1 024</td><td>1 023</td><td>4,88 mV</td></tr><tr><td>12</td><td>4 096</td><td>4 095</td><td>1,22 mV</td></tr></tbody></table></div>
+    <ul><li>V_FSR est la tension pleine échelle : le maximum convertible.</li>
+    <li>Le quantum q est le plus petit pas distinguable. <b>Plus il y a de bits, plus q est petit et meilleure est la résolution.</b></li>
+    <li>Exemple : 10 bits, Ve = 2,5 V donne N = 512 = 10 0000 0000 en binaire = 0x200 en hexadécimal.</li>
+    <li>Exemple : 8 bits, Ve = 2,22 V donne Ve/q = 113,66, donc N = 113 = 0111 0001 = 0x71.</li></ul>
+    <div class="lab"><h4>Simulateur · CAN</h4><div class="grid"><div>
+      <div class="ctl"><label for="can-n">Nombre de bits n</label><select id="can-n"><option value="3">3 (pour voir les marches)</option><option value="4">4</option><option value="8">8</option><option value="10" selected>10 (Arduino Nano)</option><option value="12">12</option></select></div>
+      <div class="ctl"><label for="can-f">V_FSR</label><select id="can-f"><option value="5" selected>5 V</option><option value="3.3">3,3 V</option></select></div>
+      <div class="ctl"><label for="can-ve">Tension d'entrée Ve</label><output id="can-ve-o"></output><input type="range" id="can-ve" min="0" max="1" step="0.0005" value="0.5"></div>
+      <dl class="read"><dt>Valeurs possibles 2ⁿ</dt><dd id="can-l"></dd><dt>Quantum q</dt><dd id="can-q"></dd><dt>N (décimal)</dt><dd class="big" id="can-N"></dd><dt>Hexadécimal</dt><dd id="can-h"></dd><dt>Erreur max de quantification</dt><dd id="can-e"></dd></dl>
+      <div class="small">Binaire :</div><div class="bits" id="can-bits" aria-label="Bits du résultat"></div>
+    </div><div><svg class="plot" id="can-svg" viewBox="0 0 280 210" role="img" aria-label="Caractéristique de conversion N en fonction de Ve"></svg></div></div></div>
+  </div></details>
+
+  <details class="fiche" id="f-ampli"><summary><span class="tag">4</span>Amplification et adaptation de niveau</summary><div class="body">
+    <p>Le signal d'un capteur est souvent trop faible pour le CAN. Avec 100 mV sur un CAN 10 bits / 5 V, N ne dépasse pas 20 : la résolution est mauvaise. On amplifie pour occuper toute la plage.</p>
+    <p>Il faut distinguer deux grandeurs :</p>
+    <span class="formula">Amplification : A = Vs / Ve &nbsp;(sans unité)<br>Gain : G = 20 · log(A) &nbsp;(en dB)</span>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Amplification A</th><th>Gain G</th><th>Effet</th></tr></thead><tbody>
+      <tr><td>0,1</td><td>−20 dB</td><td>atténuation</td></tr><tr><td>1</td><td>0 dB</td><td>signal inchangé</td></tr>
+      <tr><td>10</td><td>20 dB</td><td>sortie 10 fois plus grande</td></tr><tr><td>100</td><td>40 dB</td><td>sortie 100 fois plus grande</td></tr><tr><td>1 000</td><td>60 dB</td><td>sortie 1 000 fois plus grande</td></tr></tbody></table></div>
+    <ul><li>A = 10 : 0–100 mV devient 0–1 V. A = 10 aussi pour passer de 0,25 V à 2,5 V. Le gain correspondant est G = 20 dB.</li>
+    <li>L'amplification idéale est A = V_FSR / Ve max, sans dépasser la tension d'alimentation : au-delà, la sortie sature et le signal est écrêté.</li>
+    <li>Gain négatif en dB (A &lt; 1) : le signal est atténué, comme avec un pont diviseur.</li>
+    <li>Signal trop grand (0–10 V pour un CAN 0–5 V) : on <b>atténue</b> avec un pont diviseur.</li>
+    <li>Le conditionnement comprend l'amplification, l'adaptation de niveau et le filtrage.</li></ul>
+    <div class="lab"><h4>Simulateur · amplification avant CAN (10 bits, 0–5 V)</h4><div class="grid"><div>
+      <div class="ctl"><label for="am-v">Signal max du capteur</label><output id="am-v-o"></output><input type="range" id="am-v" min="20" max="2500" step="10" value="250"></div>
+      <div class="ctl"><label for="am-g">Amplification A</label><output id="am-g-o"></output><input type="range" id="am-g" min="1" max="100" step="1" value="10"></div>
+    </div><div>
+      <dl class="read"><dt>Sortie max A × Ve</dt><dd class="big" id="am-vs"></dd><dt>Gain G = 20·log(A)</dt><dd id="am-db"></dd><dt>A idéale = 5 V / Ve max</dt><dd id="am-gi"></dd><dt>Plage du CAN utilisée</dt><dd id="am-u"></dd><dt>N maximal obtenu</dt><dd id="am-n"></dd></dl>
+      <div class="gauge" id="am-gauge"><i></i></div><div id="am-msg" class="small"></div>
+    </div></div></div>
+  </div></details>
+
+  <details class="fiche" id="f-filtre"><summary><span class="tag">5</span>Filtrage</summary><div class="body">
+    <p>Un filtre élimine les fréquences parasites avant le CAN, qui numérise le signal utile comme le bruit.</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Type</th><th>Laisse passer</th><th>Usage</th></tr></thead><tbody>
+      <tr><td>Passe-bas</td><td>f &lt; fc</td><td>signal lent (température, lumière), suppression du bruit</td></tr>
+      <tr><td>Passe-haut</td><td>f &gt; fc</td><td>suppression du continu et des dérives lentes</td></tr>
+      <tr><td>Passe-bande</td><td>fc1 &lt; f &lt; fc2</td><td>isoler une bande utile</td></tr></tbody></table></div>
+    <span class="formula">fc = 1 / (2πRC) &nbsp;·&nbsp; gain à fc : G = −3 dB (A = 0,707) &nbsp;·&nbsp; pente : −20 dB / décade</span>
+    <ul><li><b>Passe-bas RC</b> : R en série avec le signal, C entre la sortie et la masse. Pour le passe-haut, on échange R et C.</li>
+    <li><b>Passe-bande</b> = passe-haut (fc1) puis passe-bas (fc2), avec fc1 &lt; fc2. Bande passante Δf = fc2 − fc1, fréquence centrale f0 = √(fc1·fc2).</li>
+    <li>Exemple : R = 1 kΩ et C = 1 µF donnent fc ≈ 159 Hz. Avec R2 = 10 kΩ et C2 = 10 nF, fc2 ≈ 1,59 kHz : le passe-bande a Δf ≈ 1,43 kHz et f0 ≈ 503 Hz.</li>
+    <li>Un parasite à 50 Hz sur un signal lent : passe-bas avec fc bien inférieure à 50 Hz.</li></ul>
+    <div class="lab"><h4>Simulateur · filtre RC du premier ordre</h4><div class="grid"><div>
+      <div class="ctl"><label for="fl-type">Type</label><select id="fl-type"><option value="lp" selected>Passe-bas</option><option value="hp">Passe-haut</option></select></div>
+      <div class="ctl"><label for="fl-r">R</label><output id="fl-r-o"></output><input type="range" id="fl-r" min="2" max="5" step="0.02" value="3"></div>
+      <div class="ctl"><label for="fl-c">C</label><output id="fl-c-o"></output><input type="range" id="fl-c" min="-9" max="-5" step="0.02" value="-6"></div>
+      <div class="ctl"><label for="fl-f">Fréquence du signal f</label><output id="fl-f-o"></output><input type="range" id="fl-f" min="0" max="5" step="0.01" value="1.7"></div>
+      <dl class="read"><dt>Fréquence de coupure fc</dt><dd class="big" id="fl-fc"></dd><dt>Amplification A à f</dt><dd id="fl-g"></dd><dt>Gain G à f</dt><dd id="fl-db"></dd></dl>
+    </div><div><svg class="plot" id="fl-svg" viewBox="0 0 300 210" role="img" aria-label="Courbe de gain en décibels en fonction de la fréquence"></svg></div></div></div>
+  </div></details>
+
+  <details class="fiche" id="f-scope"><summary><span class="tag">+</span>Oscilloscope</summary><div class="body">
+    <p>L'oscilloscope trace la tension en fonction du temps. L'écran compte 10 divisions horizontales et 8 verticales.</p>
+    <span class="formula">T = nombre de divisions × base de temps &nbsp;·&nbsp; f = 1 / T<br>Vpp = nombre de divisions × calibre &nbsp;·&nbsp; Vmax = Vpp / 2 pour un signal sans composante continue</span>
+    <ul><li><b>Base de temps</b> (en ms/div ou µs/div) : règle l'échelle horizontale. Choisis-la pour voir 2 à 3 périodes.</li>
+    <li><b>Calibre</b> (en V/div) : règle l'échelle verticale. Choisis-le pour que le signal occupe 4 à 6 divisions.</li>
+    <li><b>Couplage DC</b> : on voit le signal entier, composante continue comprise. <b>Couplage AC</b> : un condensateur retire la composante continue. <b>GND</b> : l'entrée est reliée à la masse, on repère le zéro.</li></ul>
+    <div class="lab"><h4>Simulateur · oscilloscope</h4><div class="grid scopegrid"><div>
+      <canvas id="sc-cv" class="scope" width="600" height="480" role="img" aria-label="Écran d'oscilloscope animé"></canvas>
+      <div class="btns"><button class="btn sm ghost" type="button" id="sc-pause">Pause</button><button class="btn sm ghost" type="button" id="sc-auto">Réglage automatique</button><button class="btn sm" type="button" id="sc-new">Nouveau signal à mesurer</button></div>
+      <div class="ctl chk"><input type="checkbox" id="sc-hide"><label for="sc-hide">Masquer les valeurs : je les lis sur l'écran</label></div>
+    </div><div>
+      <div class="ctl"><label for="sc-w">Forme du signal</label><select id="sc-w"><option value="sin" selected>Sinusoïdale</option><option value="sq">Carrée</option><option value="tri">Triangulaire</option></select></div>
+      <div class="ctl"><label for="sc-f">Fréquence du signal</label><output id="sc-f-o"></output><input type="range" id="sc-f" min="1" max="5" step="0.02" value="2.7"></div>
+      <div class="ctl"><label for="sc-a">Amplitude crête</label><output id="sc-a-o"></output><input type="range" id="sc-a" min="0.1" max="5" step="0.1" value="1.5"></div>
+      <div class="ctl"><label for="sc-o">Composante continue</label><output id="sc-o-o"></output><input type="range" id="sc-o" min="-2" max="2" step="0.1" value="0"></div>
+      <div class="ctl"><label for="sc-tb">Base de temps</label><select id="sc-tb"><option value="0.01">10 µs/div</option><option value="0.02">20 µs/div</option><option value="0.05">50 µs/div</option><option value="0.1">0,1 ms/div</option><option value="0.2">0,2 ms/div</option><option value="0.5">0,5 ms/div</option><option value="1" selected>1 ms/div</option><option value="2">2 ms/div</option><option value="5">5 ms/div</option><option value="10">10 ms/div</option><option value="20">20 ms/div</option><option value="50">50 ms/div</option></select></div>
+      <div class="ctl"><label for="sc-cal">Calibre vertical</label><select id="sc-cal"><option value="0.1">0,1 V/div</option><option value="0.2">0,2 V/div</option><option value="0.5">0,5 V/div</option><option value="1" selected>1 V/div</option><option value="2">2 V/div</option><option value="5">5 V/div</option></select></div>
+      <div class="ctl"><label for="sc-cp">Couplage</label><select id="sc-cp"><option value="dc" selected>DC</option><option value="ac">AC</option><option value="gnd">GND</option></select></div>
+      <dl class="read"><dt>Divisions par période</dt><dd id="sc-nd"></dd><dt>Période T</dt><dd id="sc-t"></dd><dt>Fréquence f = 1/T</dt><dd class="big" id="sc-fr"></dd><dt>Divisions crête à crête</dt><dd id="sc-nv"></dd><dt>Vpp</dt><dd class="big" id="sc-vpp"></dd></dl>
+      <div class="small" id="sc-msg"></div>
+    </div></div></div>
+  </div></details>
+
+  <details class="fiche" id="f-multi"><summary><span class="tag">+</span>Multimètre</summary><div class="body">
+    <p>Le multimètre mesure une tension, un courant ou une résistance. La fonction et le branchement doivent correspondre à la grandeur mesurée.</p>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>Mesure</th><th>Fonction</th><th>Branchement</th><th>Bornes</th></tr></thead><tbody>
+      <tr><td>Tension</td><td>V</td><td>en dérivation (en parallèle)</td><td>COM et V/Ω</td></tr>
+      <tr><td>Courant</td><td>A</td><td>en série, circuit ouvert puis refermé par l'appareil</td><td>COM et A</td></tr>
+      <tr><td>Résistance</td><td>Ω</td><td>composant hors tension et isolé</td><td>COM et V/Ω</td></tr></tbody></table></div>
+    <ul><li>Un voltmètre a une résistance interne très grande : il ne perturbe pas le circuit. Placé en série, il bloque le courant.</li>
+    <li>Un ampèremètre a une résistance interne presque nulle. Placé en dérivation, il court-circuite le composant : le courant devient énorme et le fusible grille.</li>
+    <li>L'ohmmètre envoie son propre courant dans le composant. Les autres composants restés branchés faussent la mesure.</li></ul>
+    <div class="lab"><h4>Simulateur · multimètre</h4>
+      <svg class="plot mm" id="mm-svg" viewBox="0 0 540 285" role="img" aria-label="Circuit série avec un multimètre dont on choisit la fonction et le branchement">
+        <path id="mm-flow" class="flow" d="M40 100V40H240V200H40V140"/>
+        <g class="w"><path id="mm-w1" d="M40 108V40H100"/><path d="M180 40H240V100"/><path d="M240 160V200H40V140"/><path d="M40 120V140"/></g>
+        <rect class="part" x="100" y="32" width="80" height="16"/><rect class="part" x="232" y="100" width="16" height="60"/>
+        <g class="w"><path d="M28 108H52"/><path d="M34 120H46"/></g>
+        <text class="tx" x="140" y="22" text-anchor="middle" id="mm-t1"></text><text class="tx" x="222" y="134" text-anchor="end" id="mm-t2"></text>
+        <text class="tx" x="62" y="114" id="mm-te"></text><text class="tx" x="16" y="104" style="font-weight:700">+</text>
+        <rect x="330" y="8" width="190" height="262" rx="18" fill="#F2C230" stroke="#1d1d1d" stroke-width="2.5"/>
+        <rect x="346" y="24" width="158" height="64" rx="6" fill="#C9D9B4" stroke="#1d1d1d" stroke-width="2"/>
+        <text class="lcdm" x="354" y="40" id="mm-lm"></text><text class="lcd" x="496" y="74" text-anchor="end" id="mm-lcd"></text>
+        <circle cx="425" cy="160" r="44" fill="#2a2a2a"/>
+        <g class="dial" id="mm-dial"><path d="M425 160V122" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="425" cy="160" r="7" fill="#fff"/></g>
+        <g class="jk" style="font-size:13px"><text x="372" y="124">V</text><text x="425" y="104">A</text><text x="478" y="124">Ω</text></g>
+        <g class="jk"><circle cx="366" cy="248" r="10" fill="#1d1d1d"/><circle cx="425" cy="248" r="10" fill="#1d1d1d"/><circle cx="484" cy="248" r="10" fill="#1d1d1d"/>
+        <text x="366" y="228">A</text><text x="425" y="228">COM</text><text x="484" y="228">V/Ω</text></g>
+        <path id="mm-red" class="lead" stroke="#E0201B" d=""/><path id="mm-blk" class="lead" stroke="#222" d=""/>
+        <circle id="mm-rt" r="6" fill="#E0201B" stroke="#fff" stroke-width="2"/><circle id="mm-bt" r="6" fill="#222" stroke="#fff" stroke-width="2"/>
+      </svg>
+      <div id="mm-msg"></div>
+      <div class="grid" style="margin-top:12px"><div>
+        <div class="ctl"><label for="mm-mode">Fonction du multimètre</label><select id="mm-mode"><option value="V" selected>V : tension</option><option value="A">A : courant</option><option value="R">Ω : résistance</option></select></div>
+        <div class="ctl"><label for="mm-pos">Branchement des cordons</label><select id="mm-pos"><option value="r1" selected>Aux bornes de R1</option><option value="r2">Aux bornes de R2</option><option value="src">Aux bornes de la source</option><option value="ser">En série, dans la branche ouverte</option></select></div>
+      </div><div>
+        <div class="ctl chk"><input type="checkbox" id="mm-pwr" checked><label for="mm-pwr">Circuit sous tension</label></div>
+        <div class="ctl chk"><input type="checkbox" id="mm-iso"><label for="mm-iso">Composant isolé (démonté du circuit, pour l'ohmmètre)</label></div>
+        <div class="btns"><button class="btn sm" type="button" id="mm-rand">Nouvelles valeurs</button><button class="btn sm ghost" type="button" id="mm-fuse" hidden>Remplacer le fusible</button></div>
+      </div></div>
+    </div>
+  </div></details>
+
+  <details class="fiche" id="f-capt"><summary><span class="tag">+</span>Capteurs et mesures</summary><div class="body">
+    <ul>
+      <li><b>LDR</b> : résistance qui diminue quand l'éclairement augmente (≈ 20 kΩ à 10 lux). Composant passif : il faut un pont diviseur.</li>
+      <li><b>CTN</b> : résistance qui diminue quand la température augmente (10 kΩ à 25 °C). Une CTP fait l'inverse. Avec un pont diviseur (R7 = 10 kΩ) et un CAN 10 bits, le seuil de 30 °C correspond à N ≈ 567.</li>
+      <li><b>Comparateur à ALI</b> : la sortie bascule entre deux états selon le signe de V+ − V−.</li>
+      <li><b>Sharp GP2Y0A21</b> : sortie analogique non linéaire, 10 à 80 cm, la tension diminue quand la distance augmente (2,3 V à 10 cm, 0,93 V à 30 cm, 0,42 V à 80 cm). Zone morte sous 10 cm.</li>
+      <li><b>PIR HC-SR501</b> : détecte un mouvement infrarouge, sortie logique tout ou rien, deux potentiomètres (durée et portée).</li>
+      <li><b>Oscilloscope</b> : f = 1 / T ; Vpp = divisions × calibre ; couplage AC pour supprimer le continu.</li>
+      <li><b>Multimètre</b> : ohmmètre hors tension et composant isolé.</li>
+    </ul>
+  </div></details>`;
+  initWidgets();initScope();initMulti();initLaws();
+}
+
+/* ============ simulateurs ============ */
+const logVal=x=>{const v=Math.pow(10,x),m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m};
+const svgEl=(id,html)=>{$(id).innerHTML=html};
+function initWidgets(){
+  const on=(ids,fn)=>{ids.forEach(i=>$('#'+i).addEventListener('input',fn));fn()};
+  /* pont diviseur */
+  on(['dv-vcc','dv-r1','dv-r2'],()=>{
+    const V=+$('#dv-vcc').value,R1=logVal(+$('#dv-r1').value),R2=logVal(+$('#dv-r2').value),us=V*R2/(R1+R2),I=V/(R1+R2);
+    $('#dv-vcc-o').textContent=fr(V,1)+' V';$('#dv-r1-o').textContent=ohm(R1);$('#dv-r2-o').textContent=ohm(R2);
+    $('#dv-ratio').textContent=fr(R2/(R1+R2),3);$('#dv-i').textContent=fr(I*1000,3)+' mA';$('#dv-us').textContent=fr(us,3)+' V';
+    svgEl('#dv-svg',`<text class="tx" x="110" y="12" text-anchor="middle">Vcc = ${fr(V,1)} V</text>
+      <path class="w" d="M110 18V32M110 76V118M110 162V176"/><rect class="res" x="98" y="32" width="24" height="44"/><rect class="res" x="98" y="118" width="24" height="44"/>
+      <circle class="pt" cx="110" cy="97" r="3.5"/><path class="w" d="M110 97H170"/><path class="w" d="M96 176h28M101 181h18M106 186h8"/>
+      <text class="tx" x="90" y="58" text-anchor="end">R1 ${ohm(R1)}</text><text class="tx" x="90" y="144" text-anchor="end">R2 ${ohm(R2)}</text>
+      <text x="176" y="93" fill="currentColor" style="font:600 13px var(--mono);fill:var(--accent)">Us</text><text class="tx" x="176" y="108" style="fill:var(--ink)">${fr(us,2)} V</text>`);
+  });
+  /* CAN */
+  on(['can-n','can-f','can-ve'],()=>{
+    const n=+$('#can-n').value,F=+$('#can-f').value,frac=+$('#can-ve').value,L=Math.pow(2,n),q=F/L,Ve=frac*F;
+    const N=Math.min(L-1,Math.floor(Ve/q+1e-9));
+    $('#can-ve-o').textContent=fr(Ve,3)+' V';$('#can-l').textContent=fr(L,0);$('#can-q').textContent=fr(q*1000,3)+' mV';$('#can-N').textContent=fr(N,0);
+    $('#can-h').textContent='0x'+N.toString(16).toUpperCase();$('#can-e').textContent='< '+fr(q*1000,3)+' mV';
+    $('#can-bits').innerHTML=bin(N,n).split('').map(b=>`<span class="${b==='1'?'on':''}">${b}</span>`).join('');
+    const x0=44,y0=170,w=224,h=150,X=v=>x0+w*v/F,Y=k=>y0-h*k/(L-1+ (n<=4?0:0));
+    let path='';
+    if(n<=4){for(let k=0;k<L;k++){const a=X(k*q),b=X((k+1)*q),y=Y(k);path+=(k?'L':'M')+a+' '+y+'L'+b+' '+y}}
+    else path=`M${X(0)} ${Y(0)}L${X(F)} ${Y(L-1)}`;
+    svgEl('#can-svg',`<path class="gr" d="M${x0} ${y0-h/2}H${x0+w}M${x0+w/2} ${y0}V${y0-h}"/><path class="ax" d="M${x0} ${y0-h-8}V${y0}H${x0+w+6}"/>
+      <path class="cv" d="${path}"/><path class="gr" style="stroke-dasharray:3 3" d="M${X(Ve)} ${y0}V${Y(N)}H${x0}"/><circle class="pt" cx="${X(Ve)}" cy="${Y(N)}" r="5"/>
+      <text class="tx" x="${x0}" y="${y0+16}" text-anchor="middle">0</text><text class="tx" x="${x0+w}" y="${y0+16}" text-anchor="middle">${fr(F,1)} V</text><text class="tx" x="${x0+w/2}" y="${y0+30}" text-anchor="middle">Ve</text>
+      <text class="tx" x="${x0-6}" y="${y0+4}" text-anchor="end">0</text><text class="tx" x="${x0-6}" y="${y0-h+4}" text-anchor="end">${L-1}</text><text class="tx" x="${x0-6}" y="${y0-h-14}" text-anchor="end">N</text>`);
+  });
+  /* amplification */
+  on(['am-v','am-g'],()=>{
+    const v=+$('#am-v').value,G=+$('#am-g').value,Vs=G*v/1000,Vc=Math.min(Vs,5),over=Vs>5;
+    const N=Math.min(1023,Math.floor(Vc*1024/5+1e-9));
+    $('#am-v-o').textContent=fr(v,0)+' mV';$('#am-g-o').textContent='× '+G;
+    $('#am-vs').textContent=fr(Vs,3)+' V';$('#am-gi').textContent=fr(5000/v,1);$('#am-db').textContent=fr(20*Math.log10(G),1)+' dB';$('#am-u').textContent=fr(100*Vc/5,0)+' %';$('#am-n').textContent=fr(N,0)+' / 1 023';
+    $('#am-gauge').className='gauge'+(over?' over':'');$('#am-gauge').firstElementChild.style.width=(100*Vc/5)+'%';
+    $('#am-msg').innerHTML=over?'<span class="alert">Saturation : la sortie dépasse 5 V, le signal est écrêté. Réduis l\'amplification A.</span>':(Vs<2.5?'Le signal n\'occupe que la moitié basse de la plage : la résolution est sous-employée.':'Bonne utilisation de la plage du CAN.');
+  });
+  /* filtre */
+  on(['fl-type','fl-r','fl-c','fl-f'],()=>{
+    const lp=$('#fl-type').value==='lp',R=logVal(+$('#fl-r').value),C=Math.pow(10,+$('#fl-c').value),f=Math.pow(10,+$('#fl-f').value);
+    const Cr=(()=>{const m=Math.pow(10,Math.floor(Math.log10(C))-1);return Math.round(C/m)*m})();
+    const fc=1/(2*Math.PI*R*Cr),g=x=>{const r=x/fc;return lp?1/Math.sqrt(1+r*r):r/Math.sqrt(1+r*r)},db=x=>20*Math.log10(g(x));
+    $('#fl-r-o').textContent=ohm(R);$('#fl-c-o').textContent=cap(Cr);$('#fl-f-o').textContent=freq(f);
+    $('#fl-fc').textContent=freq(fc);$('#fl-g').textContent=fr(g(f),3);$('#fl-db').textContent=fr(db(f),1)+' dB';
+    const x0=44,y0=170,w=244,h=150,X=hz=>x0+w*Math.log10(hz)/5,Y=d=>y0-h*(Math.max(-40,Math.min(0,d))+40)/40;
+    let p='';for(let i=0;i<=120;i++){const hz=Math.pow(10,5*i/120);p+=(i?'L':'M')+X(hz).toFixed(1)+' '+Y(db(hz)).toFixed(1)}
+    const fcIn=fc>=1&&fc<=1e5;
+    svgEl('#fl-svg',`<path class="gr" d="M${x0} ${Y(-3)}H${x0+w}M${x0} ${Y(-20)}H${x0+w}M${x0} ${Y(-40)}H${x0+w}"/>
+      <path class="ax" d="M${x0} ${y0-h-8}V${y0}H${x0+w+6}"/><path class="cv" d="${p}"/>
+      ${fcIn?`<path class="gr" style="stroke-dasharray:3 3" d="M${X(fc)} ${y0}V${Y(-3)}"/><circle class="pt" cx="${X(fc)}" cy="${Y(-3)}" r="4"/><text class="tx" x="${X(fc)}" y="${y0+28}" text-anchor="middle">fc</text>`:''}
+      <path class="ln" d="M${X(f)} ${y0}V${Y(db(f))}"/><circle class="res" cx="${X(f)}" cy="${Y(db(f))}" r="4.5"/>
+      ${[0,1,2,3,4,5].map(k=>`<text class="tx" x="${x0+w*k/5}" y="${y0+14}" text-anchor="middle">${['1','10','100','1k','10k','100k'][k]}</text>`).join('')}
+      <text class="tx" x="${x0+w/2}" y="${y0+42}" text-anchor="middle">f (Hz)</text>
+      <text class="tx" x="${x0-6}" y="${Y(0)+4}" text-anchor="end">0</text><text class="tx" x="${x0-6}" y="${Y(-3)+4}" text-anchor="end">−3</text><text class="tx" x="${x0-6}" y="${Y(-20)+4}" text-anchor="end">−20</text><text class="tx" x="${x0-6}" y="${Y(-40)+4}" text-anchor="end">−40</text><text class="tx" x="${x0-6}" y="${y0-h-14}" text-anchor="end">dB</text>`);
+  });
+}
+
+
+/* ============ oscilloscope animé ============ */
+function initScope(){
+  const cv=$('#sc-cv');if(!cv)return;
+  const tok=window.__scTok=(window.__scTok||0)+1;
+  const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,DX=W/10,DY=H/8;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TB=[0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50],CAL=[0.1,0.2,0.5,1,2,5];
+  let paused=false,p=reduce?1:0,last=performance.now();
+  const st=()=>({f:logVal(+$('#sc-f').value),A:+$('#sc-a').value,off:+$('#sc-o').value,tb:+$('#sc-tb').value/1000,cal:+$('#sc-cal').value,wf:$('#sc-w').value,cp:$('#sc-cp').value});
+  const wave=(wf,ph)=>{ph=ph%(2*Math.PI);if(wf==='sin')return Math.sin(ph);if(wf==='sq')return Math.sin(ph)>=0?1:-1;return (2/Math.PI)*Math.asin(Math.sin(ph))};
+  const volt=(s,t)=>s.cp==='gnd'?0:(s.cp==='dc'?s.off:0)+s.A*wave(s.wf,2*Math.PI*s.f*t);
+  const fmtT=T=>T>=1e-3?fr(T*1e3,3)+' ms':fr(T*1e6,1)+' µs';
+  function grid(){
+    ctx.fillStyle='#06130d';ctx.fillRect(0,0,W,H);
+    ctx.lineWidth=1;
+    for(let i=0;i<=10;i++){ctx.strokeStyle=i===5?'rgba(120,255,170,.38)':'rgba(120,255,170,.15)';ctx.beginPath();ctx.moveTo(i*DX+.5,0);ctx.lineTo(i*DX+.5,H);ctx.stroke()}
+    for(let j=0;j<=8;j++){ctx.strokeStyle=j===4?'rgba(120,255,170,.38)':'rgba(120,255,170,.15)';ctx.beginPath();ctx.moveTo(0,j*DY+.5);ctx.lineTo(W,j*DY+.5);ctx.stroke()}
+    ctx.strokeStyle='rgba(120,255,170,.45)';ctx.beginPath();
+    for(let i=0;i<50;i++){const x=i*DX/5;ctx.moveTo(x,H/2-4);ctx.lineTo(x,H/2+4)}
+    for(let j=0;j<40;j++){const y=j*DY/5;ctx.moveTo(W/2-4,y);ctx.lineTo(W/2+4,y)}
+    ctx.stroke();
+  }
+  function trace(s,upto,alpha,glow){
+    const N=1200,k=Math.max(1,Math.floor(N*upto)),ts=s.tb*10;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
+    ctx.globalAlpha=alpha;ctx.strokeStyle='#5CFF9D';ctx.fillStyle='#5CFF9D';ctx.lineWidth=2.4;ctx.lineJoin='round';
+    if(glow){ctx.shadowColor='#5CFF9D';ctx.shadowBlur=10}
+    if(s.f*ts>40&&s.cp!=='gnd'){
+      const hi=H/2-((s.cp==='dc'?s.off:0)+s.A)/s.cal*DY,lo=H/2-((s.cp==='dc'?s.off:0)-s.A)/s.cal*DY;
+      ctx.globalAlpha=alpha*.55;ctx.fillRect(0,hi,W*upto,Math.max(2,lo-hi));
+    }else{
+      ctx.beginPath();
+      for(let i=0;i<=k;i++){const x=i*W/N,y=H/2-volt(s,ts*i/N)/s.cal*DY;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function draw(){
+    const s=st();grid();
+    trace(s,1,reduce?1:.22,false);
+    if(!reduce){trace(s,p,1,true);
+      const ts=s.tb*10,x=p*W,y=H/2-volt(s,ts*p)/s.cal*DY;
+      ctx.save();ctx.fillStyle='#E8FFF1';ctx.shadowColor='#5CFF9D';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(x,Math.max(4,Math.min(H-4,y)),4,0,7);ctx.fill();ctx.restore();}
+    ctx.fillStyle='#8DFFB8';ctx.font='500 15px "IBM Plex Mono",monospace';
+    ctx.textBaseline='bottom';ctx.textAlign='left';ctx.fillText(fr(s.cal,1)+' V/div · '+s.cp.toUpperCase(),10,H-8);
+    ctx.textAlign='right';ctx.fillText(s.tb*1000<1?fr(s.tb*1e6,0)+' µs/div':fr(s.tb*1000,1)+' ms/div',W-10,H-8);
+    ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText('0 V',8,H/2-12);
+  }
+  function update(){
+    const s=st(),T=1/s.f,hide=$('#sc-hide').checked;
+    
+    const nd=T/s.tb,vpp=s.cp==='gnd'?0:2*s.A,nv=vpp/s.cal;
+    const q=(v)=>hide?'?':v;
+    $('#sc-f-o').textContent=q(freq(s.f));$('#sc-a-o').textContent=q(fr(s.A,1)+' V');$('#sc-o-o').textContent=q(fr(s.off,1)+' V');
+    $('#sc-nd').textContent=q(fr(nd,2));$('#sc-t').textContent=q(fmtT(T));$('#sc-fr').textContent=q(freq(s.f));$('#sc-nv').textContent=q(fr(nv,2));$('#sc-vpp').textContent=q(fr(vpp,2)+' V');
+    const m=[];
+    if(s.f*s.tb*10>40)m.push('Signal trop rapide pour cette base de temps : diminue-la.');
+    else if(nd>10)m.push('Moins d\'une période visible : augmente la base de temps.');
+    if(nv>8&&s.cp!=='gnd')m.push('Le signal sort de l\'écran : augmente le calibre.');
+    else if(s.cp!=='gnd'&&nv<1.5)m.push('Signal trop petit : diminue le calibre.');
+    if(s.cp==='gnd')m.push('Entrée à la masse : la trace indique le zéro.');
+    if(s.cp==='ac'&&Math.abs(s.off)>0)m.push('En AC la composante continue de '+fr(s.off,1)+' V n\'apparaît pas.');
+    $('#sc-msg').textContent=m.join(' ');
+    if(reduce||paused)draw();
+  }
+  ['sc-w','sc-f','sc-a','sc-o','sc-tb','sc-cal','sc-cp','sc-hide'].forEach(i=>$('#'+i).addEventListener('input',update));
+  ['sc-w','sc-tb','sc-cal','sc-cp','sc-hide'].forEach(i=>$('#'+i).addEventListener('change',update));
+  $('#sc-pause').addEventListener('click',()=>{paused=!paused;$('#sc-pause').textContent=paused?'Lecture':'Pause';if(paused)draw()});
+  $('#sc-auto').addEventListener('click',()=>{
+    const s=st(),T=1/s.f,near=(list,t)=>list.reduce((b,x)=>Math.abs(Math.log(x/t))<Math.abs(Math.log(b/t))?x:b);
+    $('#sc-tb').value=String(near(TB,T/3*1000));
+    const pk=s.A+(s.cp==='dc'?Math.abs(s.off):0);$('#sc-cal').value=String(near(CAL,pk/3));
+    update();});
+  $('#sc-new').addEventListener('click',()=>{
+    $('#sc-w').value=pick(['sin','sin','sq','tri']);
+    $('#sc-f').value=String(pick([2,2.3,2.7,3,3.3,3.7,4]));
+    $('#sc-a').value=String(pick([0.5,1,1.5,2,2.5,3]));
+    $('#sc-o').value='0';$('#sc-cp').value='dc';
+    $('#sc-tb').value='1';$('#sc-cal').value='1';$('#sc-hide').checked=true;
+    $('#sc-auto').click();});
+  function frame(now){
+    if(tok!==window.__scTok||!document.body.contains(cv))return;
+    if(!reduce&&!paused){p+=(now-last)/2800;if(p>1)p-=1}
+    last=now;if(cv.offsetParent!==null&&!reduce&&!paused)draw();
+    requestAnimationFrame(frame);
+  }
+  update();draw();requestAnimationFrame(frame);
+}
+
+/* ============ multimètre animé ============ */
+function initMulti(){
+  const svg=$('#mm-svg');if(!svg)return;
+  const tok=window.__mmTok=(window.__mmTok||0)+1;
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let E=9,R1=1000,R2=2200,blown=false;
+  const POS={ser:{a:[55,40],b:[85,40]},r1:{a:[100,40],b:[180,40]},r2:{a:[240,100],b:[240,160]},src:{a:[40,90],b:[40,150]}};
+  const ANG={V:-55,A:0,R:55};
+  const JACK={A:366,COM:425,VO:484};
+  let tip={a:POS.r1.a.slice(),b:POS.r1.b.slice()},anim=0;
+  const f3=x=>x.toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+  const ohmv=r=>r>=1000?f3(r/1000)+' kΩ':f3(r)+' Ω';
+  function leads(){
+    const mode=$('#mm-mode').value,jr=mode==='A'?JACK.A:JACK.VO;
+    const d=(x1,t)=>`M${x1} 248C${x1} 280 ${t[0]+70} ${t[1]+80} ${t[0]} ${t[1]}`;
+    $('#mm-red').setAttribute('d',d(jr,tip.a));$('#mm-blk').setAttribute('d',d(JACK.COM,tip.b));
+    $('#mm-rt').setAttribute('cx',tip.a[0]);$('#mm-rt').setAttribute('cy',tip.a[1]);
+    $('#mm-bt').setAttribute('cx',tip.b[0]);$('#mm-bt').setAttribute('cy',tip.b[1]);
+  }
+  function moveTo(pos){
+    const t=POS[pos],from={a:tip.a.slice(),b:tip.b.slice()};cancelAnimationFrame(anim);
+    if(reduce){tip={a:t.a.slice(),b:t.b.slice()};leads();return}
+    const t0=performance.now();
+    (function step(now){
+      if(tok!==window.__mmTok)return;
+      const k=Math.min(1,(now-t0)/450),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      tip={a:[0,1].map(i=>from.a[i]+(t.a[i]-from.a[i])*e),b:[0,1].map(i=>from.b[i]+(t.b[i]-from.b[i])*e)};
+      leads();if(k<1)anim=requestAnimationFrame(step);
+    })(t0);
+  }
+  function compute(){
+    const mode=$('#mm-mode').value,pos=$('#mm-pos').value,pwr=$('#mm-pwr').checked,iso=$('#mm-iso').checked;
+    const I=E/(R1+R2),U1=R1*I,U2=R2*I,name={r1:'R1',r2:'R2',src:'la source',ser:''}[pos];
+    let o={text:'',msg:'',kind:'ok',flow:pwr,short:false,calc:''};
+    if(mode==='V'){
+      if(pos==='ser'){
+        if(!pwr){o.text=f3(0)+' V';o.msg='Circuit hors tension : aucune tension à mesurer.';o.kind='wr';o.flow=false}
+        else{o.text=f3(E*1e7/(1e7+R1+R2))+' V';o.flow=false;o.kind='ko';o.msg='Un voltmètre se place en dérivation. En série, sa résistance très grande bloque le courant : le circuit ne fonctionne plus et on lit presque la tension de la source.'}
+      }else{
+        const u={r1:U1,r2:U2,src:E}[pos];o.text=f3(pwr?u:0)+' V';
+        o.msg=pwr?`Voltmètre en dérivation aux bornes de ${name} : il mesure la tension sans modifier le circuit.`:'Circuit hors tension : 0 V.';
+        if(!pwr){o.kind='wr'}
+        else o.calc={r1:`U1 = R1 × I = ${fr(R1,0)} × ${fr(I*1000,3)} mA = ${fr(U1,3)} V`,r2:`U2 = R2 × I = ${fr(R2,0)} × ${fr(I*1000,3)} mA = ${fr(U2,3)} V`,src:`E = U1 + U2 = ${fr(U1,3)} + ${fr(U2,3)} = ${fr(E,3)} V (loi des mailles)`}[pos];
+      }
+    }else if(mode==='A'){
+      if(blown){o.text='FuSE';o.flow=false;o.kind='ko';o.msg='Fusible grillé. Remplace-le, puis place l\'ampèremètre en série.'}
+      else if(pos==='ser'){o.text=f3(pwr?I*1000:0)+' mA';o.msg='Ampèremètre en série : on a ouvert la branche et l\'appareil la referme. Il mesure le courant qui la traverse.';
+        if(pwr)o.calc=`I = E / (R1 + R2) = ${fr(E,0)} / ${fr(R1+R2,0)} = ${fr(I*1000,3)} mA`;}
+      else if(pwr){blown=true;o.text='FuSE';o.flow=true;o.short=true;o.kind='ko';o.msg=`Court-circuit ! L'ampèremètre en dérivation aux bornes de ${name} a une résistance presque nulle : le courant devient énorme et le fusible grille.`}
+      else{o.text=f3(0)+' mA';o.kind='wr';o.flow=false;o.msg='Un ampèremètre ne se place jamais en dérivation. Ici le circuit est hors tension, donc sans conséquence, mais ce branchement ne mesure rien.'}
+    }else{
+      o.flow=false;
+      if(pwr){o.text='E r r';o.kind='ko';o.msg='L\'ohmmètre fournit son propre courant : le circuit doit être hors tension.'}
+      else if(pos==='ser'||pos==='src'){o.text='O L';o.kind='wr';o.msg=pos==='src'?'On ne mesure pas la résistance d\'une source avec l\'ohmmètre : choisis R1 ou R2.':'Position inadaptée : l\'ohmmètre se place aux bornes d\'un composant hors tension.'}
+      else{
+        const R=pos==='r1'?R1:R2,Ro=pos==='r1'?R2:R1;
+        if(iso){o.text=ohmv(R);o.msg=`Composant ${name} isolé : l'ohmmètre lit sa vraie valeur.`;o.calc=`Valeur lue : ${ohmv(R)}`}
+        else{const rp=R*Ro/(R+Ro);o.text=ohmv(rp);o.kind='wr';o.msg=`Mesure faussée : ${pos==='r1'?'R2':'R1'} reste branchée en parallèle avec ${name}. Coche « composant isolé » pour lire la vraie valeur.`;o.calc=`Lecture = ${name} // ${pos==='r1'?'R2':'R1'} = ${ohmv(rp)}`}
+      }
+    }
+    return o;
+  }
+  function update(){
+    $('#mm-t1').textContent='R1 '+ohm(R1);$('#mm-t2').textContent='R2 '+ohm(R2);$('#mm-te').textContent='E = '+fr(E,0)+' V';
+    const o=compute(),mode=$('#mm-mode').value,pos=$('#mm-pos').value;
+    $('#mm-lcd').textContent=o.text;$('#mm-lm').textContent={V:'DC  V',A:'DC  A',R:'OHM'}[mode];
+    $('#mm-dial').style.transform=`rotate(${ANG[mode]}deg)`;
+    const fl=$('#mm-flow');fl.style.opacity=o.flow?1:0;fl.setAttribute('class','flow'+(o.short?' short':''));
+    $('#mm-w1').setAttribute('d',pos==='ser'?'M40 108V40H55M85 40H100':'M40 108V40H100');
+    $('#mm-msg').innerHTML=`<div class="fb ${o.kind==='ko'?'ko':o.kind==='wr'?'wr':''}"><b>${o.kind==='ok'?'Branchement correct':o.kind==='wr'?'À corriger':'Branchement incorrect'}</b>${esc(o.msg)}${o.calc?`<div class="steps mono">${esc(o.calc)}</div>`:''}</div>`;
+    $('#mm-fuse').hidden=!blown;
+    leads();
+  }
+  $('#mm-mode').addEventListener('input',update);$('#mm-mode').addEventListener('change',update);
+  ['mm-pwr','mm-iso'].forEach(i=>$('#'+i).addEventListener('input',update));
+  $('#mm-pos').addEventListener('change',()=>{moveTo($('#mm-pos').value);update()});
+  $('#mm-pos').addEventListener('input',()=>{moveTo($('#mm-pos').value);update()});
+  $('#mm-fuse').addEventListener('click',()=>{blown=false;$('#mm-pos').value='ser';moveTo('ser');update()});
+  $('#mm-rand').addEventListener('click',()=>{E=pick([5,9,12]);R1=pick(RV);R2=pick(RV);blown=false;update()});
+  tip={a:POS[$('#mm-pos').value].a.slice(),b:POS[$('#mm-pos').value].b.slice()};
+  update();
+}
+
+/* ============ lois de l'électricité animées ============ */
+function initLaws(){
+  const root=$('#law-tabs');if(!root)return;
+  const tok=window.__lawTok=(window.__lawTok||0)+1;
+  const NS='http://www.w3.org/2000/svg';
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const poly=pts=>{const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,L:cum[cum.length-1]}};
+  const at=(pl,s)=>{s=((s%pl.L)+pl.L)%pl.L;let i=1;while(i<pl.cum.length-1&&pl.cum[i]<s)i++;const d=pl.cum[i]-pl.cum[i-1]||1,t=(s-pl.cum[i-1])/d,a=pl.pts[i-1],b=pl.pts[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
+  function flow(g,pts,spacing){
+    const pl=poly(pts),n=Math.max(2,Math.round(pl.L/(spacing||22))),gap=pl.L/n,els=[];
+    for(let i=0;i<n;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r','3.8');c.setAttribute('class','ch');g.appendChild(c);els.push(c)}
+    const f={pl,els,gap,off:Math.random()*gap,speed:0,g,show:true};place(f);return f;
+  }
+  function place(f){f.els.forEach((c,i)=>{const p=at(f.pl,f.off+i*f.gap);c.setAttribute('cx',p[0].toFixed(1));c.setAttribute('cy',p[1].toFixed(1))})}
+  const sq=(I,Imax)=>I<=0.001?0:260*Math.sqrt(I/Imax);
+  const F={ohm:[],sp:[],nd:[],ml:[]};let active='ohm',marker=null,markerPl=null,markerOff=0;
+  const setF=(f,speed)=>{f.speed=speed;f.g.style.opacity=speed>0?1:.0}; // g partagé: opacité gérée par panneau
+
+  /* --- Ohm --- */
+  const ohmF=flow($('#ohm-dots'),[[50,96],[50,40],[290,40],[290,160],[50,160],[50,104],[50,96]]);F.ohm.push(ohmF);
+  function ohmUpd(){
+    const U=+$('#ohm-u').value,R=logVal(+$('#ohm-r').value),I=U/R*1000,P=U*I;
+    $('#ohm-u-o').textContent=fr(U,1)+' V';$('#ohm-r-o').textContent=ohm(R);
+    $('#ohm-i').textContent=fr(I,2)+' mA';$('#ohm-p').textContent=fr(P,1)+' mW';$('#ohm-c').textContent=`${fr(U,1)} / ${fr(R,0)} = ${fr(I/1000,4)} A`;
+    $('#ohm-tr').textContent='R = '+ohm(R);$('#ohm-tu').textContent='U = '+fr(U,1)+' V';$('#ohm-ti').textContent='I = '+fr(I,2)+' mA';
+    ohmF.speed=sq(I,120);$('#ohm-dots').style.opacity=I>0.001?1:0;
+  }
+  /* --- série / parallèle --- */
+  const spG=$('#sp-dots');
+  const fs=flow(spG,[[40,104],[40,40],[300,40],[300,190],[40,190],[40,112],[40,104]]);
+  const f0a=flow(spG,[[40,104],[40,40],[150,40]]),f0b=flow(spG,[[150,190],[40,190],[40,112]]),f1=flow(spG,[[150,40],[150,190]]),f2=flow(spG,[[150,40],[250,40],[250,190],[150,190]]);
+  F.sp=[fs,f0a,f0b,f1,f2];
+  function spUpd(){
+    const par=$('#sp-mode').value==='p',E=+$('#sp-e').value,R1=logVal(+$('#sp-r1').value),R2=logVal(+$('#sp-r2').value);
+    $('#sp-e-o').textContent=fr(E,1)+' V';$('#sp-r1-o').textContent=ohm(R1);$('#sp-r2-o').textContent=ohm(R2);
+    $('#sp-ser').style.display=par?'none':'';$('#sp-par').style.display=par?'':'none';
+    $('#sp-te').textContent='E = '+fr(E,1)+' V';
+    $('#sp-s1').textContent='R1 '+ohm(R1);$('#sp-s2').textContent='R2 '+ohm(R2);$('#sp-p1').textContent='R1 '+ohm(R1);$('#sp-p2').textContent='R2 '+ohm(R2);
+    fs.el_hidden=par;[f0a,f0b,f1,f2].forEach(f=>f.el_hidden=!par);
+    [fs].forEach(f=>f.els.forEach(c=>c.style.display=par?'none':''));[f0a,f0b,f1,f2].forEach(f=>f.els.forEach(c=>c.style.display=par?'':'none'));
+    if(!par){
+      const Req=R1+R2,I=E/Req*1000;
+      $('#sp-req').textContent=ohm(Req);$('#sp-it').textContent=fr(I,2)+' mA';
+      $('#sp-l1').textContent='U1 = R1 × I';$('#sp-v1').textContent=fr(R1*I/1000,2)+' V';
+      $('#sp-l2').textContent='U2 = R2 × I';$('#sp-v2').textContent=fr(R2*I/1000,2)+' V';
+      $('#sp-note').textContent=`Série : Req = R1 + R2 et le même courant traverse les deux. Les tensions s'additionnent : U1 + U2 = ${fr(E,1)} V.`;
+      fs.speed=sq(I,300);
+    }else{
+      const Req=R1*R2/(R1+R2),I1=E/R1*1000,I2=E/R2*1000,I=I1+I2;
+      $('#sp-req').textContent=ohm(Req);$('#sp-it').textContent=fr(I,2)+' mA';
+      $('#sp-l1').textContent='I1 = E / R1';$('#sp-v1').textContent=fr(I1,2)+' mA';
+      $('#sp-l2').textContent='I2 = E / R2';$('#sp-v2').textContent=fr(I2,2)+' mA';
+      $('#sp-note').textContent=`Parallèle : Req = R1·R2 / (R1 + R2), plus petite que chaque résistance. La tension est la même (${fr(E,1)} V) et les courants s'additionnent : I1 + I2 = ${fr(I,2)} mA.`;
+      f0a.speed=f0b.speed=sq(I,300);f1.speed=sq(I1,300);f2.speed=sq(I2,300);
+    }
+  }
+  /* --- nœuds --- */
+  const ndG=$('#nd-dots');
+  const n1=flow(ndG,[[20,45],[110,45],[170,100]],18),n2=flow(ndG,[[20,155],[110,155],[170,100]],18),n3=flow(ndG,[[170,100],[230,45],[320,45]],18),n4=flow(ndG,[[170,100],[230,155],[320,155]],18);
+  F.nd=[n1,n2,n3,n4];
+  function ndUpd(){
+    const i1=+$('#nd-i1').value,i2=+$('#nd-i2').value,i3el=$('#nd-i3');
+    i3el.max=String(i1+i2);if(+i3el.value>i1+i2)i3el.value=String(i1+i2);
+    const i3=+i3el.value,i4=i1+i2-i3;
+    $('#nd-i1-o').textContent=i1+' mA';$('#nd-i2-o').textContent=i2+' mA';$('#nd-i3-o').textContent=i3+' mA';
+    $('#nd-se').textContent=`${i1} + ${i2} = ${i1+i2} mA`;$('#nd-i4').textContent=i4+' mA';$('#nd-ss').textContent=`${i3} + ${i4} = ${i3+i4} mA`;
+    $('#nd-t1').textContent='I1 = '+i1+' mA';$('#nd-t2').textContent='I2 = '+i2+' mA';$('#nd-t3').textContent='I3 = '+i3+' mA';$('#nd-t4').textContent='I4 = '+i4+' mA';
+    $('#nd-eq').textContent=`${i1} + ${i2} = ${i3} + ${i4}`;
+    [[n1,i1],[n2,i2],[n3,i3],[n4,i4]].forEach(([f,I])=>{f.speed=14*I;f.els.forEach(c=>c.style.display=I>0?'':'none')});
+  }
+  /* --- mailles --- */
+  const mlF=flow($('#ml-dots'),[[40,104],[40,40],[240,40],[240,190],[40,190],[40,112],[40,104]]);F.ml=[mlF];
+  function mlUpd(){
+    const E=+$('#ml-e').value,R1=logVal(+$('#ml-r1').value),R2=logVal(+$('#ml-r2').value),R3=logVal(+$('#ml-r3').value);
+    const I=E/(R1+R2+R3),U1=R1*I,U2=R2*I,U3=R3*I;
+    $('#ml-e-o').textContent=fr(E,0)+' V';$('#ml-r1-o').textContent=ohm(R1);$('#ml-r2-o').textContent=ohm(R2);$('#ml-r3-o').textContent=ohm(R3);
+    $('#ml-te').textContent='E = '+fr(E,0)+' V';
+    $('#ml-t1').textContent='R1 '+ohm(R1);$('#ml-u1').textContent='U1 = '+fr(U1,2)+' V';
+    $('#ml-t2').textContent='R2 '+ohm(R2);$('#ml-u2').textContent='U2 = '+fr(U2,2)+' V';
+    $('#ml-t3').textContent='R3 '+ohm(R3);$('#ml-u3').textContent='U3 = '+fr(U3,2)+' V';
+    $('#ml-i').textContent=fr(I*1000,2)+' mA';$('#ml-sum').textContent=`${fr(U1,2)} + ${fr(U2,2)} + ${fr(U3,2)} = ${fr(U1+U2+U3,2)} V`;$('#ml-eq').textContent=fr(E,0)+' V';
+    mlF.speed=sq(I*1000,50);
+    /* profil du potentiel */
+    const yB=190,yT=50,Y=v=>yB-(v/E)*(yT===50?140:140),y1=Y(E-U1),y2=Y(E-U1-U2);
+    const pts=[[370,yB],[370,yT],[430,y1],[490,y2],[550,yB],[370,yB]];
+    markerPl=poly(pts);
+    $('#ml-chart').innerHTML=`<path class="ax2" d="M350 ${yT-14}V${yB}H580"/><path class="dsh" d="M350 ${yT}H370"/>
+      <text class="tx" x="346" y="${yT+4}" text-anchor="end">E</text><text class="tx" x="346" y="${yB+4}" text-anchor="end">0 V</text>
+      <text class="tx" x="350" y="${yT-20}">Potentiel</text>
+      <path class="pf" d="M370 ${yB}V${yT}L430 ${y1}L490 ${y2}L550 ${yB}"/>
+      <text class="tx" x="400" y="216" text-anchor="middle">U1</text><text class="tx" x="460" y="216" text-anchor="middle">U2</text><text class="tx" x="520" y="216" text-anchor="middle">U3</text>
+      <text class="tx" x="400" y="232" text-anchor="middle">${fr(U1,1)} V</text><text class="tx" x="460" y="232" text-anchor="middle">${fr(U2,1)} V</text><text class="tx" x="520" y="232" text-anchor="middle">${fr(U3,1)} V</text>
+      <circle class="mk" id="ml-mk" r="7" cx="370" cy="${yB}"/>`;
+    marker=$('#ml-mk');
+  }
+  /* --- onglets et boucle d'animation --- */
+  const UPD={ohm:ohmUpd,sp:spUpd,nd:ndUpd,ml:mlUpd};
+  root.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;active=b.dataset.k;
+    root.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+    document.querySelectorAll('.law-panel').forEach(pn=>pn.hidden=pn.dataset.law!==active);UPD[active]();});
+  [['ohm',['ohm-u','ohm-r']],['sp',['sp-mode','sp-e','sp-r1','sp-r2']],['nd',['nd-i1','nd-i2','nd-i3']],['ml',['ml-e','ml-r1','ml-r2','ml-r3']]].forEach(([k,ids])=>ids.forEach(i=>{$('#'+i).addEventListener('input',UPD[k]);$('#'+i).addEventListener('change',UPD[k])}));
+  Object.values(UPD).forEach(u=>u());
+  let last=performance.now();
+  function frame(now){
+    if(tok!==window.__lawTok||!document.body.contains(root))return;
+    const dt=Math.min(.05,(now-last)/1000);last=now;
+    if(!reduce&&$('#f-lois').open){
+      F[active].forEach(f=>{if(f.speed>0){f.off=(f.off+f.speed*dt)%f.pl.L;place(f)}});
+      if(active==='ml'&&marker&&markerPl){markerOff=(markerOff+dt*markerPl.L/6)%markerPl.L;const p=at(markerPl,markerOff);marker.setAttribute('cx',p[0].toFixed(1));marker.setAttribute('cy',p[1].toFixed(1))}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============ démarrage ============ */
+$('#resetBtn').addEventListener('click',()=>{if($('#resetBtn').dataset.sure){store={};save();renderStrip();$('#resetBtn').textContent='Progression effacée';delete $('#resetBtn').dataset.sure;return}
+  $('#resetBtn').dataset.sure='1';$('#resetBtn').textContent='Confirmer l\'effacement';setTimeout(()=>{delete $('#resetBtn').dataset.sure;$('#resetBtn').textContent='Effacer ma progression'},4000)});
+renderStrip();
+go(location.hash.slice(1));
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
